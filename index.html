@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trading Lernpfad</title>
+<meta name="claude:search" content="Eine Lern-App fürs Handy, die Trading von null an erklärt: 23 Lektionen in einfacher Sprache zu Nasdaq, Gold, Memecoins, Chartmustern, geprüften Strategien, Risiko, Paper Trading, Prop Firms und Steuern in Deutschland, mit Bildern, Beispielen und Minispielen statt reiner Quizfragen. Dazu ein Übungs-Trading-Simulator mit Zufallskursen, Long- und Short-Knöpfen, Stop-Loss und Gewinn in Dollar, ein Positionsgrößen-Rechner, Spiele wie Kerzen-Detektiv, Wohin läuft’s? und Rug-Pull-Radar, ein Wörterbuch, Checklisten und ein Faktencheck mit Quellen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5fbfd,#06222e);--ice:light-dark(#dff1f7,#0a3040);--card:light-dark(#ffffff,#0d3546);--ink:light-dark(#06222e,#e6f4f8);--soft:light-dark(#4f6a76,#9dbbc6);--line:light-dark(#cfe4ec,#1b4a5c);--pink:light-dark(#e0186c,#ff4f93);--up:light-dark(#0c8f60,#2fd394);--down:light-dark(#d93a40,#ff6b70);--gold:light-dark(#b8860b,#e8b93a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+.ill svg text,.tapsvg svg text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0 0 .4em}
+a{color:var(--pink)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.wrap{max-width:820px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.small{font-size:14px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:0;background:var(--pink);color:#fff;font-weight:700;padding:10px 18px}
+.btn.ghost{background:transparent;color:var(--pink);box-shadow:inset 0 0 0 2px var(--pink)}
+.btn.up{background:var(--up)}.btn.down{background:var(--down)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:999px;padding:5px 12px;background:var(--card);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--ice);padding:calc(22px + env(safe-area-inset-top,0px)) 0 18px}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(34px,7.5vw,52px);margin:0}
+header p{margin:8px 0 14px;max-width:56ch}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.live{position:relative;background:var(--card);border-radius:20px;border:1px solid var(--line);overflow:hidden}
+.live .tick{position:absolute;left:14px;top:12px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.live .sym{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:18px}
+.live .px{font-family:"Space Grotesk",Inter,sans-serif;font-size:26px;font-weight:700}
+.live .tag{position:absolute;right:12px;bottom:10px;font-size:13px;color:var(--soft)}
+#hero{display:block;width:100%;height:clamp(190px,34vh,290px)}
+.pbar{height:10px;background:var(--card);border-radius:6px;overflow:hidden;margin-top:14px;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;width:0;background:var(--pink);transition:width .5s}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div><h1>Trading lernen</h1>
+      <p>Von null an. Kurze Lektionen mit Bildern, Beispielen und Minispielen – und ein Übungs-Simulator, der aussieht wie echtes Trading.</p></div>
+      <div class="stats"><span class="chip" id="xpchip">0 XP</span><span class="chip" id="lchip">0 / 23 Lektionen</span></div>
+    </div>
+    <div class="live" aria-label="Simulierter Kursverlauf">
+      <div class="tick"><span class="sym">MNQ</span><span class="px" id="hpx">20.000,00</span><span id="hch" class="small">+0,00</span></div>
+      <span class="tag">Übungskurs, kein echter Preis</span>
+      <canvas id="hero"></canvas>
+    </div>
+    <div class="pbar"><i id="pbar"></i></div>
+  </div>
+</header>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;min-height:60px;text-decoration:none;color:var(--soft);font-size:12.5px;font-weight:600}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a.on{color:var(--pink)}
+main{padding:24px 0 40px}
+.view{display:none}.view.on{display:block}
+.view > h2{font-size:clamp(28px,6vw,40px)}
+</style>
+<nav class="tabs" aria-label="Bereiche"><div class="wrap">
+  <a href="#lernen" data-v="lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l9-3 9 3-9 3-9-3z"/><path d="M7 8v5c0 1.5 2.5 3 5 3s5-1.5 5-3V8"/></svg>Lernen</a>
+  <a href="#simulator" data-v="simulator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v16M12 7v10M18 3v14"/><rect x="4" y="8" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="5" rx="1"/><rect x="16" y="6" width="4" height="7" rx="1"/></svg>Simulator</a>
+  <a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg>Spiele</a>
+  <a href="#rechner" data-v="rechner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg>Rechner</a>
+  <a href="#mehr" data-v="mehr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Mehr</a>
+</div></nav>
+
+<main class="wrap">
+
+<style>
+.station{margin:0 0 28px}
+.station h3{font-size:22px;display:flex;align-items:baseline;gap:10px}
+.station h3 span{font:600 14px Inter;color:var(--soft)}
+.lrow{display:flex;width:100%;align-items:center;gap:14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 8px;min-height:62px}
+.lrow b{flex:1;font-weight:600}
+.lrow .n{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--ice);font:700 15px "Space Grotesk",Inter,sans-serif}
+.lrow.done .n{background:var(--up);color:#fff}
+.lrow .g{font-size:13px;color:var(--soft);font-weight:600}
+.warn{border-left:4px solid var(--gold);padding:6px 0 6px 14px;margin:24px 0;color:var(--soft)}
+</style>
+<section class="view" id="v-lernen">
+  <h2>Dein Lernpfad</h2>
+  <p class="small">6 Stationen, 23 Lektionen. Jede endet mit einem Minispiel.</p>
+  <div id="stations"></div>
+  <p class="warn">Keine Anlage- oder Steuerberatung. Ins Trading kommt nur Geld, dessen Totalverlust nicht wehtut – kein Spar-, Umzugs- oder Notfallgeld.</p>
+</section>
+
+<style>
+#lesson .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.back{background:none;border:0;padding:10px 0;min-height:44px;color:var(--pink);font-weight:700}
+#lesson h2{font-size:clamp(30px,6.5vw,44px)}
+.ill{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin:0 0 14px}
+.ill svg{display:block;width:100%;height:auto}
+.ill svg text{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.blk{margin:0 0 14px}
+.blk h3{font:700 13px Inter;color:var(--pink);margin:0 0 6px;text-transform:none}
+.blk p{margin:0 0 .7em}.blk p:last-child{margin:0}
+.blk ul,.blk ol{margin:.2em 0 .6em;padding-left:1.25em}.blk li{margin:0 0 .35em}
+.ex{display:grid;gap:10px}
+.ex .card{border-left:4px solid var(--up)}
+.merke{background:var(--ice);border:0}
+.fr{border-left:4px solid var(--gold)}.fr h3{color:var(--gold)!important}.fr p{margin:0 0 .6em}.fr p:last-child{margin:0}
+.ill svg+svg{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+table.t{border-collapse:collapse;width:100%;font-size:15px}
+table.t td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+table.t td:first-child{font-weight:600;width:42%}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
+</style>
+<section class="view" id="v-lesson"><div id="lesson"></div></section>
+
+<style>
+.game{background:var(--card);border:2px solid var(--pink);border-radius:20px;padding:16px 18px;margin:18px 0}
+.game h3{font:700 13px Inter;color:var(--pink);margin:0 0 4px}
+.game .q{font-weight:700;font-size:18px;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;min-height:50px;font-weight:600}
+.opt.right{border-color:var(--up);color:var(--up)}
+.opt.wrong{border-color:var(--down);color:var(--down)}
+.fb{min-height:24px;margin:8px 0 0;font-weight:700}
+.fb.ok{color:var(--up)}.fb.no{color:var(--down)}
+.numrow{display:flex;gap:10px;flex-wrap:wrap}
+.numrow input{flex:1;min-width:120px;font:inherit;font-size:18px;padding:10px 12px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.tapsvg svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.tapsvg .cnd{cursor:pointer}
+.tapsvg .cnd.sel rect.hit{fill:var(--pink);fill-opacity:.18;stroke:var(--pink);stroke-width:2}
+.ordlist{display:grid;gap:8px}
+.ordlist button{text-align:left;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:10px 12px;font-weight:600}
+.ordlist button.used{opacity:.4}
+.picked{display:grid;gap:6px;margin:10px 0}
+.picked div{background:var(--ice);border-radius:10px;padding:8px 12px;font-weight:600}
+.swipe{position:relative;min-height:170px}
+.scard{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:18px;font-weight:600;font-size:17px;min-height:120px;display:flex;align-items:center;transition:transform .3s,opacity .3s}
+.scard.l{transform:translateX(-40px) rotate(-6deg);opacity:0}.scard.r{transform:translateX(40px) rotate(6deg);opacity:0}
+.swbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lnext{display:flex;gap:10px;margin:18px 0 0}.lnext .btn{flex:1}
+</style>
+
+<style>
+.sim{display:grid;gap:12px}
+.simtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 12px;min-height:40px;font-weight:700;color:var(--soft)}
+.seg button.on{background:var(--ice);color:var(--ink)}
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+#simc{display:block;width:100%;height:clamp(240px,42vh,360px)}
+.ovl{position:absolute;left:12px;top:10px;font-family:"Space Grotesk",Inter,sans-serif}
+.ovl b{font-size:24px}
+.acct{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.acct .card{padding:10px 14px}
+.acct .card span{display:block;font-size:13px;color:var(--soft)}
+.acct .card b{font:700 20px "Space Grotesk",Inter,sans-serif}
+.ticket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ticket label{font-size:13px;color:var(--soft);font-weight:600;display:block;margin:0 0 3px}
+.step{display:flex;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:48px}
+.step button{border:0;background:none;width:40px;min-height:44px;font-size:20px;font-weight:700;color:var(--pink)}
+.step output{flex:1;text-align:center;font:700 17px "Space Grotesk",Inter,sans-serif}
+.lsbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lsbtn .btn{min-height:58px;font-size:18px}
+.coach{border-radius:14px;padding:12px 14px;font-weight:600;background:var(--ice)}
+.coach.bad{background:color-mix(in srgb,var(--down) 18%,var(--card));color:var(--ink)}
+.coach.good{background:color-mix(in srgb,var(--up) 18%,var(--card))}
+.log{max-height:240px;overflow:auto}
+.log table{width:100%;border-collapse:collapse;font-size:14px}
+.log td,.log th{padding:6px;border-bottom:1px solid var(--line);text-align:left}
+.pos{color:var(--up);font-weight:700}.neg{color:var(--down);font-weight:700}
+</style>
+<section class="view" id="v-simulator">
+  <h2>Übungs-Simulator</h2>
+  <p class="small">So sieht Trading in echt aus – nur mit Zufallskursen und Spielgeld. Hier übst du die Bedienung und deine Regeln, nicht eine Strategie.</p>
+  <div class="sim">
+    <div class="simtop">
+      <div class="seg" id="sinst"><button data-i="MNQ" class="on">Nasdaq (MNQ)</button><button data-i="MGC">Gold (MGC)</button></div>
+      <div class="seg" id="sspd"><button data-s="1" class="on">1×</button><button data-s="3">3×</button><button data-s="0">Pause</button></div>
+    </div>
+    <div class="chartbox"><div class="ovl"><span class="small" id="sname">Micro E-mini Nasdaq-100 · 1 Punkt = 2 $</span><br><b id="spx">–</b></div><canvas id="simc"></canvas></div>
+    <div class="acct">
+      <div class="card"><span>Kontostand</span><b id="sbal">50.000 $</b></div>
+      <div class="card"><span>Offener Gewinn/Verlust</span><b id="spnl">0 $</b></div>
+      <div class="card"><span>Heute</span><b id="sday">0 $</b></div>
+      <div class="card"><span>Trades / Treffer</span><b id="sstat">0 / 0 %</b></div>
+    </div>
+    <div class="ticket">
+      <div><label>Kontrakte</label><div class="step"><button data-k="q" data-d="-1" aria-label="weniger">−</button><output id="tq">1</output><button data-k="q" data-d="1" aria-label="mehr">+</button></div></div>
+      <div><label id="tsl">Stop (Punkte)</label><div class="step"><button data-k="s" data-d="-1" aria-label="kleiner">−</button><output id="ts">20</output><button data-k="s" data-d="1" aria-label="größer">+</button></div></div>
+      <div><label id="ttl">Ziel (Punkte)</label><div class="step"><button data-k="t" data-d="-1" aria-label="kleiner">−</button><output id="tt">40</output><button data-k="t" data-d="1" aria-label="größer">+</button></div></div>
+    </div>
+    <div class="coach" id="coach">Wähle Kontrakte, Stop und Ziel. Dann Kaufen (Long) oder Verkaufen (Short).</div>
+    <div class="lsbtn" id="lsb"><button class="btn up" id="blong">Kaufen · Long</button><button class="btn down" id="bshort">Verkaufen · Short</button></div>
+    <button class="btn ghost" id="bclose" hidden>Position jetzt schließen</button>
+    <div class="card log"><b>Trade-Tagebuch</b><table><thead><tr><th>#</th><th>Richtung</th><th>Ergebnis</th><th>R</th><th>Regel</th></tr></thead><tbody id="slog"><tr><td colspan="5" class="small">Noch keine Trades.</td></tr></tbody></table></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="bnewday">Neuer Tag</button><button class="btn ghost" id="breset">Konto zurücksetzen</button></div>
+    <p class="note">Vereinfacht: Zufallskurse, keine Gebühren, kein Schlupf. Regeln wie bei der 1-%-Regel und einem Tagesstopp nach 3 Verlusten.</p>
+  </div>
+</section>
+
+<style>
+.ghub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.gtile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:120px}
+.gtile b{display:block;font:700 20px "Space Grotesk",Inter,sans-serif;margin:0 0 4px}
+.gtile span{color:var(--soft);font-size:15px}
+.gtile svg{width:44px;height:44px;margin:0 0 6px}
+#garea .score{font:700 16px "Space Grotesk",Inter,sans-serif;color:var(--soft);margin:0 0 6px}
+</style>
+<section class="view" id="v-spiele">
+  <h2>Spiele</h2>
+  <p class="small">Kurze Runden zum Üben. Jede richtige Antwort gibt XP.</p>
+  <div id="ghubwrap" class="ghub"></div>
+  <div id="garea"></div>
+</section>
+
+<style>
+.calc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px;margin:0 0 16px}
+.calc label{display:block;font-weight:600;margin:0 0 4px}
+.calc input,.calc select{width:100%;font:inherit;font-size:17px;padding:10px 12px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.out{background:var(--ice);border-radius:18px;padding:18px}
+.big{font:700 52px/1 "Space Grotesk",Inter,sans-serif;color:var(--pink)}
+.rbar{height:16px;border-radius:8px;background:var(--card);overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}
+.rbar i{display:block;height:100%;background:var(--up)}
+</style>
+<section class="view" id="v-rechner">
+  <h2>Positionsgröße</h2>
+  <p>Wie viele Kontrakte darf ich kaufen, ohne die 1-%-Regel zu brechen?</p>
+  <div class="calc">
+    <div class="g">
+      <div><label for="c-konto">Konto in US-Dollar</label><input id="c-konto" type="number" inputmode="decimal" value="5000" min="0"></div>
+      <div><label for="c-risk">Risiko pro Trade in %</label><input id="c-risk" type="number" inputmode="decimal" value="1" step="0.1" min="0"></div>
+      <div><label for="c-markt">Markt</label><select id="c-markt"><option value="2">Nasdaq – MNQ (2 $ pro Punkt)</option><option value="10">Gold – MGC (10 $ pro 1 $)</option></select></div>
+      <div><label for="c-stop" id="c-stoplab">Stop-Abstand in Punkten</label><input id="c-stop" type="number" inputmode="decimal" value="10" min="0"></div>
+    </div>
+    <div class="out" aria-live="polite"><div class="big" id="c-n">2</div><div class="rbar"><i id="c-bar"></i></div><p id="c-txt" style="margin:.4em 0 0"></p></div>
+  </div>
+</section>
+
+<style>
+.msub{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.msub button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:8px 16px;font-weight:700}
+.msub button.on{background:var(--ink);color:var(--bg)}
+.mpane{display:none}.mpane.on{display:block}
+#w-q{width:100%;font:inherit;font-size:17px;padding:10px 12px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin:0 0 12px}
+.w{border-bottom:1px solid var(--line);padding:10px 0}.w b{display:block}
+.cl{margin:0 0 24px}.cl h3{font-size:20px}
+.ci{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ci input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--pink)}
+.reset{background:none;border:0;color:var(--pink);font-weight:700;min-height:44px;padding:0}
+.fc{display:grid;gap:8px}
+.fc .card{display:grid;gap:4px}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;justify-self:start}
+.st.B{background:color-mix(in srgb,var(--up) 20%,var(--card))}
+.st.T{background:color-mix(in srgb,var(--gold) 25%,var(--card))}
+.st.F{background:color-mix(in srgb,var(--down) 22%,var(--card))}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.sum b{display:block;font:700 28px "Space Grotesk",Inter,sans-serif}
+.src li{margin:0 0 6px;font-size:15px}
+</style>
+<section class="view" id="v-mehr">
+  <h2>Mehr</h2>
+  <div class="msub" id="msub"><button data-p="wort" class="on">Wörterbuch</button><button data-p="check">Checklisten</button><button data-p="fakt">Faktencheck</button><button data-p="quel">Quellen</button></div>
+  <div class="mpane on" id="p-wort"><input id="w-q" type="search" placeholder="Wort suchen, z. B. Hebel" aria-label="Wort suchen"><div id="wlist"></div></div>
+  <div class="mpane" id="p-check"><p class="small">Zum Abhaken. Häkchen bleiben in diesem Browser gespeichert.</p><div id="clists"></div></div>
+  <div class="mpane" id="p-fakt">
+    <p>Alle Aussagen dieser App wurden am 15.12.2026 gegen Quellen geprüft und Zahlen nachgerechnet.</p>
+    <div class="sum"><div><b>39</b>geprüft</div><div><b>26</b>bestätigt</div><div><b>7</b>teilweise</div><div><b>3</b>falsch</div></div>
+    <p class="small">3 weitere Punkte (Börsenzeiten, Paper Trading in TradingView, Sparerpauschbetrag) stammen aus Grundwissen. Zweite Runde für Chartmuster und Strategien: 18 neue Aussagen, 16 mit Originalquelle bestätigt, 2 nur über Zweitquellen. Unten stehen alle Korrekturen und neuen Prüfungen.</p>
+    <div class="fc" id="fclist"></div>
+  </div>
+  <div class="mpane" id="p-quel"><ul class="src">
+    <li><a href="https://www.cmegroup.com/trading/equity-index/us-index/micro-e-mini-nasdaq-100_contract_specifications.html">CME Group – Micro E-mini Nasdaq-100</a></li>
+    <li><a href="https://www.cmegroup.com/markets/microsuite/metals.html">CME Group – Micro Gold</a></li>
+    <li><a href="https://help.topstep.com/en/articles/8284197-what-is-the-profit-target">Topstep – Trading Combine Parameter</a>, <a href="https://help.topstep.com/en/articles/14289835-topstep-pricing-and-payment-questions">Preise</a>, <a href="https://intercom.help/topstep-llc/en/articles/8284234-payout-faqs">Gewinnaufteilung</a></li>
+    <li><a href="https://www.financemagnates.com/forex/exclusive-only-7-of-300000-prop-trading-accounts-achieved-payouts/">Finance Magnates – nur 7 % bekommen Auszahlungen</a></li>
+    <li><a href="https://www.fortraders.com/blog/best-prop-firm-for-stock-trading">ForTraders – Prop Firms für Aktien</a></li>
+    <li><a href="https://www.tradingview.com/support/solutions/43000692816-how-much-data-is-available-for-bar-replay/">TradingView – Bar-Replay-Daten</a></li>
+    <li><a href="https://www.etoro.com/de/customer-service/general-risk-disclosure/">eToro – Risikohinweis</a>, <a href="https://libertex.com/de/faq/risiken-des-cfd-tradings">Libertex – Risikohinweis</a></li>
+    <li><a href="https://ourcryptotalk.com/news/pump-fun-96-percent-traders-losing-money">OurCryptoTalk – Pump.fun März 2026</a></li>
+    <li><a href="https://blofin.com/en/academy/education/solana-memecoin-rug-pull-safety/">BloFin Academy – Rug-Pull-Checks auf Solana</a></li>
+    <li><a href="https://kpmg.com/de/de/home/themen/2024/12/steuertipp-termingeschaeftsverluste-der-fiskus-gibt-nach.html">KPMG – Verluste aus Termingeschäften</a></li>
+    <li><a href="https://www.grantthornton.de/themen/2026/verlustverrechnung-bei-aktien-bverfg-kippt-beschraenkung/">Grant Thornton – Bundesverfassungsgericht zu Aktienverlusten</a></li>
+    <li><a href="https://cms.law/de/deu/publication/2027-themen-die-sie-bewegen-werden/haltefrist-fuer-kryptowerte-vor-dem-aus">CMS – Haltefrist für Kryptowerte vor dem Aus</a></li>
+    <li><a href="https://www.finanztip.de/bitcoin-steuer">Finanztip – Bitcoin-Steuer</a></li>
+    <li><a href="https://www.test.de/Xetra-Gold-Steuerlich-wie-Barren-4910289-0/">Stiftung Warentest – Xetra-Gold</a></li>
+    <li><a href="https://kpmg.com/de/de/insights/corporate-governance-und-compliance/dac8-neue-transparenzpflichten-fuer-kryptowerte-anbieter-ab-2026.html">KPMG – DAC8-Meldepflichten</a></li>
+    <li><a href="https://track360.io/de/blog/prop-trading-steuern-deutschland-2026">Track360 – Prop-Trading-Steuern</a></li>
+    <li><a href="https://papers.ssrn.com/abstract=2089463">Moskowitz, Ooi, Pedersen – Time Series Momentum</a>, <a href="https://www.aqr.com/insights/datasets/time-series-momentum-original-paper-data">AQR – Originaldaten</a></li>
+    <li><a href="https://web.mit.edu/Alo/www/Papers/techanal.html">Lo, Mamaysky, Wang – Foundations of Technical Analysis</a></li>
+    <li><a href="https://www.thepatternsite.com/hst.html">Bulkowski – Kopf-Schulter oben</a>, <a href="https://www.thepatternsite.com/eedb.html">Doppelboden Eve und Eve</a>, <a href="https://thepatternsite.com/aadb.html">Doppelboden Adam und Adam</a>, <a href="https://www.thepatternsite.com/Confirmation.html">Bestätigung</a>, <a href="https://www.thepatternsite.com/BustHST.html">geplatzte Kopf-Schulter</a>, <a href="https://thepatternsite.com/BustedPatterns.html">Dreiecke</a></li>
+    <li><a href="https://papers.ssrn.com/abstract=4416622">Zarattini, Aziz – Can Day Trading Really Be Profitable?</a>, <a href="https://www.mql5.com/en/blogs/post/776235">Nachrechnung nach Kosten</a>, <a href="https://www.quantinsti.com/articles/opening-range-breakout-strategy/">QuantInsti – Backtest-Check</a></li>
+    <li><a href="https://ageconsearch.umn.edu/record/19039/files/cp05pa01.pdf">Park, Irwin – Technische Regeln in US-Futures</a>, <a href="https://bashtage.github.io/kevinsheppard.com/files/teaching/mfe/advanced-econometrics/Sullivan_Timmermann_White.pdf">Sullivan, Timmermann, White – Data Snooping</a></li>
+    <li><a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3423101">Chague, De-Losso, Giovannetti – Day Trading for a Living?</a></li>
+  </ul></div>
+</section>
+
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const fmt=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Candle drawing for lesson pictures ---------- */
+function mk(closes,w=0.6){let p=closes[0];return closes.map((c,i)=>{const o=i?p:c-0.5;p=c;const hi=Math.max(o,c)+w*(0.5+((i*7)%3)/3),lo=Math.min(o,c)-w*(0.5+((i*5)%3)/3);return{o,c,h:hi,l:lo}})}
+function ema(vals,n){const k=2/(n+1);let e=vals[0];return vals.map(v=>e=v*k+e*(1-k))}
+function chart(cs,o={}){
+  const W=360,H=o.h||190,pl=8,pr=o.pr??8,pt=14,pb=o.pb??14;
+  let lo=Math.min(...cs.map(c=>c.l)),hi=Math.max(...cs.map(c=>c.h));
+  (o.lines||[]).forEach(l=>{lo=Math.min(lo,l.v);hi=Math.max(hi,l.v)});
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const n=cs.length,sw=(W-pl-pr)/n,y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb),x=i=>pl+sw*i+sw/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label||'Kerzenchart'}">`;
+  if(o.box){const b=o.box;s+=`<rect x="${x(b.i0)-sw/2}" y="${y(b.hi)}" width="${sw*(b.i1-b.i0+1)}" height="${y(b.lo)-y(b.hi)}" fill="var(--pink)" fill-opacity=".1" stroke="var(--pink)" stroke-dasharray="4 3"/>`;if(b.label)s+=`<text x="${x(b.i0)-sw/2+4}" y="${y(b.hi)-4}" style="fill:var(--pink)">${b.label}</text>`}
+  (o.zones||[]).forEach(z=>{s+=`<rect x="${pl}" y="${y(z.hi)}" width="${W-pl-pr}" height="${y(z.lo)-y(z.hi)}" fill="${z.col}" fill-opacity=".14"/>${z.label?`<text x="${W-pr-4}" y="${y(z.hi)+14}" text-anchor="end" style="fill:${z.col}">${z.label}</text>`:''}`});
+  if(o.ema){s+=`<polyline fill="none" stroke="var(--gold)" stroke-width="2.5" points="${o.ema.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`}
+  cs.forEach((c,i)=>{const up=c.c>=c.o,col=up?'var(--up)':'var(--down)',top=y(Math.max(c.o,c.c)),bh=Math.max(2,Math.abs(y(c.o)-y(c.c)));
+    s+=`<g class="cnd" data-i="${i}">${o.tap?`<rect class="hit" x="${x(i)-sw/2+1}" y="${pt-6}" width="${sw-2}" height="${H-pt-pb+12}" rx="6" fill="transparent"/>`:''}<line x1="${x(i)}" x2="${x(i)}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="2"/><rect x="${x(i)-sw*0.32}" y="${top}" width="${sw*0.64}" height="${bh}" rx="2" fill="${col}"/></g>`});
+  (o.lines||[]).forEach(l=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(l.v)}" y2="${y(l.v)}" stroke="${l.col}" stroke-width="2" ${l.dash?'stroke-dasharray="6 4"':''}/>`;if(l.label)s+=`<text x="${l.left?pl+4:W-pr-4}" y="${y(l.v)-5}" text-anchor="${l.left?'start':'end'}" style="fill:${l.col}">${l.label}</text>`});
+  (o.marks||[]).forEach(m=>{const c=cs[m.i],below=m.below,yy=below?y(c.l)+16:y(c.h)-8;s+=`<circle cx="${x(m.i)}" cy="${below?y(c.l)+4:y(c.h)-4}" r="4" fill="var(--pink)"/><text x="${Math.min(Math.max(x(m.i),40),W-40)}" y="${below?yy+6:yy-4}" text-anchor="middle" style="fill:var(--pink)">${m.t}</text>`});
+  return s+'</svg>';
+}
+
+/* ---------- Lesson data ---------- */
+const C1=mk([100,101,99,98,97,99,101,103,104,106,105,103,100,98,97]);
+const ORBc=mk([100,103,99,102,101,102.5,101.5,102,105,107,108,110],0.5);
+const orbHi=Math.max(...ORBc.slice(0,3).map(c=>c.h)),orbLo=Math.min(...ORBc.slice(0,3).map(c=>c.l));
+const orbEntry=ORBc.findIndex((c,i)=>i>=3&&c.c>orbHi);
+const EMAcl=[100,101,102.5,104,105.5,107,106,105.2,105,106.5,108,109.5,111];
+const EMAc=mk(EMAcl,0.45);const EMAv=ema(EMAcl,5);
+const SRc=mk([102,104,107,109,106,103,101,103,106,108.7,107,104,101.4,104,107,110.5,113],0.4);
+const RUGc=mk([1,1.1,1.05,1.4,2.2,3.6,5.2,6.1,5.8,0.6,0.35,0.3],0.12);
+const TAP4=mk([100,102,101,103,102.5,101,103.5,105,104],0.5);
+const tap4red=TAP4.map((c,i)=>c.c<c.o?i:-1).filter(i=>i>=0);
+
+const TRc=mk([100,103,101.5,105,103.5,107,105.5,108,106,104.5,102,100],0.5);
+const Wcl=[110,107,104,101,98,100.5,103,101,98.3,101,103.8,105,107,108.5],Wc=mk(Wcl,0.6);
+const neckW=Math.max(...Wc.slice(5,8).map(c=>c.h)),confW=Wc.findIndex((c,i)=>i>=9&&c.c>neckW);
+const Mcl=[90,93,96,99,102,99.5,97,99,101.7,99,96.2,95,93,91.5],Mc=mk(Mcl,0.6);
+const neckM=Math.min(...Mc.slice(5,8).map(c=>c.l)),confM=Mc.findIndex((c,i)=>i>=9&&c.c<neckM);
+const HSc=mk([90,94,98,96,100,104,100,96.5,98.5,97,95.2,93,90.5,89],0.6);
+const neckH=(HSc[3].l+HSc[7].l)/2,confH=HSc.findIndex((c,i)=>i>=9&&c.c<neckH);
+const TRIc=mk([96,100,104.6,100.5,104.7,102,104.8,103.2,104.9,106.5,108.5,110],0.4);
+const triTop=Math.max(...TRIc.slice(2,9).map(c=>c.h));
+const FLc=mk([100,103,106.5,110,109.3,108.6,108,107.4,109.8,112.5,115],0.4);
+const FKc=mk([100,102.8,101,102.9,101.6,102.95,104,102.2,100.5,99,97.5],0.35);
+const fkTop=Math.max(...FKc.slice(1,6).map(c=>c.h));
+const rate=(rows)=>`<div style="display:grid;gap:8px">${rows.map(r=>`<div class="card" style="padding:10px 14px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b>${r[0]}</b><span class="st" style="background:color-mix(in srgb,${r[2]} 22%,var(--card))">${r[1]}</span></div><div style="height:8px;border-radius:4px;background:var(--ice);margin-top:8px;overflow:hidden"><i style="display:block;height:100%;width:${r[3]}%;background:${r[2]}"></i></div></div>`).join('')}</div>`;
+const markets=`<svg viewBox="0 0 360 150" role="img" aria-label="Drei Märkte"><g transform="translate(10,10)"><rect width="104" height="120" rx="14" fill="var(--ice)"/><g fill="var(--pink)">${Array.from({length:20},(_,k)=>`<rect x="${14+(k%5)*16}" y="${18+Math.floor(k/5)*16}" width="11" height="11" rx="3"/>`).join('')}</g><text x="52" y="100" text-anchor="middle">Nasdaq-100</text><text x="52" y="114" text-anchor="middle" style="font-weight:400">Korb aus 100 Firmen</text></g><g transform="translate(128,10)"><rect width="104" height="120" rx="14" fill="var(--ice)"/><path d="M22 66 L34 36 H70 L82 66Z" fill="var(--gold)"/><path d="M34 36 L40 30 H64 L70 36Z" fill="#f6d77a"/><text x="52" y="100" text-anchor="middle">Gold</text><text x="52" y="114" text-anchor="middle" style="font-weight:400">ein Rohstoff</text></g><g transform="translate(246,10)"><rect width="104" height="120" rx="14" fill="var(--ice)"/><circle cx="52" cy="50" r="28" fill="var(--up)"/><circle cx="43" cy="45" r="4" fill="#fff"/><circle cx="61" cy="45" r="4" fill="#fff"/><path d="M40 58 Q52 68 64 58" stroke="#fff" stroke-width="3" fill="none"/><text x="52" y="100" text-anchor="middle">Memecoin</text><text x="52" y="114" text-anchor="middle" style="font-weight:400">Internet-Witz</text></g></svg>`;
+const ruler=`<svg viewBox="0 0 360 140" role="img" aria-label="10 Punkte mal 2 Dollar"><line x1="20" y1="70" x2="340" y2="70" stroke="var(--line)" stroke-width="6" stroke-linecap="round"/>${Array.from({length:11},(_,k)=>`<line x1="${30+k*30}" x2="${30+k*30}" y1="58" y2="82" stroke="var(--soft)" stroke-width="2"/>`).join('')}<path d="M30 40 H330" stroke="var(--up)" stroke-width="4" marker-end="url(#ar)"/><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--up)"/></marker></defs><text x="180" y="30" text-anchor="middle">Nasdaq steigt um 10 Punkte</text><text x="180" y="110" text-anchor="middle" style="font-size:16px">10 Punkte × 2 $ = <tspan style="fill:var(--up);font-weight:700">+20 $</tspan> pro MNQ</text><text x="180" y="130" text-anchor="middle" style="font-weight:400">Gold: 1 $ Bewegung × 10 $ = 10 $ pro MGC</text></svg>`;
+const candleAnat=`<svg viewBox="0 0 360 180" role="img" aria-label="Aufbau einer Kerze"><line x1="80" y1="20" x2="80" y2="160" stroke="var(--up)" stroke-width="3"/><rect x="60" y="50" width="40" height="76" rx="4" fill="var(--up)"/><line x1="250" y1="20" x2="250" y2="160" stroke="var(--down)" stroke-width="3"/><rect x="230" y="44" width="40" height="86" rx="4" fill="var(--down)"/><g style="font-weight:400"><text x="106" y="24">höchster Preis</text><text x="106" y="56">Ende</text><text x="106" y="130">Start</text><text x="106" y="160">tiefster Preis</text><text x="278" y="50">Start</text><text x="278" y="134">Ende</text></g><text x="80" y="177" text-anchor="middle" style="fill:var(--up)">grün = gestiegen</text><text x="250" y="177" text-anchor="middle" style="fill:var(--down)">rot = gefallen</text></svg>`;
+const bars=(rows)=>`<div style="display:grid;gap:8px">${rows.map(r=>`<div><div class="small" style="display:flex;justify-content:space-between"><span>${r[0]}</span><b style="color:${r[2]}">${r[3]}</b></div><div style="height:16px;background:var(--ice);border-radius:8px;overflow:hidden"><i style="display:block;height:100%;width:${r[1]}%;background:${r[2]}"></i></div></div>`).join('')}</div>`;
+const dots=`<div style="display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:4px">${Array.from({length:100},(_,k)=>`<i style="aspect-ratio:1;border-radius:50%;background:${k<7?'var(--up)':k<14?'var(--gold)':'var(--line)'}"></i>`).join('')}</div><p class="note"><b style="color:var(--up)">7 von 100</b> bekommen je eine Auszahlung · <b style="color:var(--gold)">7 weitere</b> bestehen, bekommen aber nichts · grau: scheitern an der Prüfung (FPFX Tech, 100.000 Trader).</p>`;
+const steps=(a)=>`<div style="display:grid;gap:8px">${a.map((t,i)=>`<div style="display:flex;gap:12px;align-items:center"><span style="flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--pink);color:#fff;font:700 15px 'Space Grotesk',Inter,sans-serif">${i}</span><span><b>${t[0]}</b><br><span class="small">${t[1]}</span></span></div>`).join('')}</div>`;
+
+const L=[
+{t:'Was ist Trading?',ill:chart(C1,{marks:[{i:4,t:'Long: hier kaufen',below:true},{i:9,t:'Short: hier verkaufen'}],label:'Kurs steigt und fällt wieder'}),
+ e:`<p>Trading heißt: Du kaufst etwas, weil du glaubst, dass der Preis steigt, und verkaufst es später teurer. Das nennt man <b>Long</b>.</p><p>Du kannst auch auf fallende Preise setzen. Das heißt <b>Short</b>: Du verkaufst zuerst und kaufst später billiger zurück – die Differenz ist dein Gewinn.</p>`,
+ x:[`<b>Long:</b> Du kaufst Gold für 100 €. Am Abend ist es 103 € wert. Verkaufen = <b>+3 €</b>.`,`<b>Short:</b> Du verkaufst den Nasdaq bei 20.000 Punkten. Er fällt auf 19.990. Zurückkaufen = 10 Punkte Gewinn.`,`<b>Pech gehabt:</b> Du kaufst für 100 €, der Preis fällt auf 96 €. Verkaufen = <b>−4 €</b>. Jeder Trade kann auch verlieren.`],
+ m:`Auf der anderen Seite sitzen oft Profis mit schnellen Computern. Darum verlieren die meisten Anfänger: Bei Brokern in der EU verlieren je nach Anbieter etwa 50 bis 83 von 100 Privatkonten mit Differenzkontrakten (Contract for Difference, CFD) Geld.`,
+ g:{type:'mc',q:'Du gehst Short. Wann verdienst du Geld?',o:['Wenn der Preis steigt','Wenn der Preis fällt','Nur wenn der Preis gleich bleibt'],a:1,w:'Short heißt: Du setzt auf fallende Preise.'}},
+{t:'Die drei Märkte',ill:markets,
+ e:`<p><b>Nasdaq-100:</b> ein Korb mit den 100 größten Firmen an der US-Börse Nasdaq, ohne Banken – vor allem Technik wie Apple, Microsoft und Nvidia. Werden die im Schnitt teurer, steigt der Korb.</p><p><b>Gold:</b> der Goldpreis in US-Dollar pro Unze (31,1 Gramm).</p><p><b>Memecoin:</b> eine digitale Münze aus einem Internet-Witz, zum Beispiel einem Tierbild. Kein Produkt, kein Gewinn – sie steigt nur, solange viele darüber reden.</p>`,
+ x:[`Nvidia meldet gute Zahlen, die Aktie springt hoch. Weil Nvidia im Korb schwer wiegt, steigt oft auch der Nasdaq-100.`,`In unsicheren Zeiten (Krieg, Krise) kaufen viele Gold als „sicheren Hafen“ – der Goldpreis steigt.`,`Ein Influencer postet über einen Memecoin, der Preis verdreifacht sich in einer Stunde – und fällt am Abend wieder um 80 %.`],
+ m:`Handelszeiten: Die US-Börse läuft von 15:30 bis 22:00 Uhr deutscher Zeit, in den Wochen der Zeitumstellung eine Stunde früher. Viele US-Wirtschaftsdaten kommen um 14:30 Uhr. Krypto läuft rund um die Uhr.`,
+ g:{type:'mc',q:'Was ist der Nasdaq-100?',o:['Eine einzelne Firma','Ein Korb aus 100 großen Firmen','Eine Kryptowährung'],a:1,w:'Der Nasdaq-100 ist ein Index, also ein Korb aus 100 Firmen.'}},
+{t:'Futures und Micro-Kontrakte',ill:ruler,
+ e:`<p>Ein <b>Future</b> ist ein Vertrag: „Ich kaufe später zum Preis von heute.“ Du handelst nur die Preisänderung, nicht das Ding selbst – niemand liefert dir Gold nach Hause, wenn du vorher schließt.</p><p><b>Micro</b> heißt Mini-Größe, perfekt zum Lernen:</p><ul><li><b>MNQ</b> (Micro E-mini Nasdaq-100 Future): 1 Punkt = <b>2 Dollar</b></li><li><b>MGC</b> (Micro Gold Future, 10 Unzen): 1 Dollar Goldbewegung = <b>10 Dollar</b></li></ul>`,
+ x:[`Nasdaq steigt 10 Punkte, du hast 1 MNQ gekauft: 10 × 2 = <b>+20 $</b>.`,`Gold fällt 5 Dollar, du hast 1 MGC gekauft: 5 × 10 = <b>−50 $</b>.`,`Nasdaq fällt 30 Punkte, du hast 3 MNQ <b>short</b>: 30 × 2 × 3 = <b>+180 $</b>.`],
+ m:`Genau diese Micro-Kontrakte handelt ihr später auch bei den meisten Prop Firms. Die meisten bieten Futures oder Differenzkontrakte an; echte Einzelaktien gibt es nur bei wenigen, zum Beispiel Trade The Pool.`,
+ g:{type:'num',q:'Gold steigt um 3 Dollar. Du hast 2 MGC gekauft. Wie viele Dollar gewinnst du?',a:60,unit:'$',w:'3 Dollar × 10 Dollar × 2 Kontrakte = 60 Dollar.'}},
+{t:'Charts lesen',ill:candleAnat+chart(SRc,{zones:[{lo:100.6,hi:101.8,col:'var(--up)',label:'Boden = Unterstützung'},{lo:108.3,hi:109.5,col:'var(--down)',label:'Decke = Widerstand'}],label:'Preis prallt zwischen Boden und Decke'}),
+ e:`<p>Ein <b>Chart</b> zeigt, wie sich der Preis bewegt hat. Er besteht aus <b>Kerzen</b>: Jede Kerze ist ein Zeitraum, zum Beispiel 5 Minuten. Grün heißt gestiegen, rot heißt gefallen.</p><p><b>Trend:</b> die grobe Richtung – hoch, runter oder seitwärts. <b>Unterstützung</b> ist wie ein Boden, <b>Widerstand</b> wie eine Decke: Preise, an denen der Kurs früher oft umgedreht hat.</p>`,
+ x:[`Wie ein Ball im Zimmer: Der Boden fängt ihn auf, die Decke stoppt ihn. Bricht er durch die Decke, fliegt er oft weiter.`,`Eine lange grüne Kerze heißt: In diesen 5 Minuten wollten viel mehr Leute kaufen als verkaufen.`,`Ein langer Docht nach unten heißt: Der Preis war kurz tief, wurde aber wieder hochgekauft.`],
+ m:`Üben in TradingView: Mit „Bar-Replay“ spielst du alte Charts Kerze für Kerze ab. Aber: In der Gratis-Version geht das nur mit Tageskerzen; für Minuten-Charts braucht man ein bezahltes Abo (ab „Essential“). Gratis-Trick: Chart nach links schieben und die rechte Seite mit der Hand abdecken.`,
+ g:{type:'tap',q:'Tippe alle roten Kerzen an – also die, bei denen der Preis gefallen ist.',cs:TAP4,correct:tap4red,w:'Rot = am Ende tiefer als am Start.'}},
+{t:'Orders, Hebel, Margin',ill:chart(mk([100,100.6,100.2,100.9,100.4,101,100.7,101.2],0.35),{lines:[{v:101.2,label:'aktueller Preis',col:'var(--ink)',dash:true},{v:99.6,label:'Limit-Kauf: nur wenn billiger',col:'var(--up)',left:true},{v:98.8,label:'Stop-Loss: Notbremse',col:'var(--down)',left:true}],label:'Orderarten im Chart'}),
+ e:`<p>Eine <b>Order</b> ist dein Auftrag an den Broker (die Firma, über die du handelst).</p><ul><li><b>Market-Order:</b> „Kauf sofort, egal zu welchem Preis.“</li><li><b>Limit-Order:</b> „Kauf nur zum Preis X oder billiger.“</li><li><b>Stop-Loss:</b> die Notbremse – verkauft automatisch, wenn der Preis zu weit gegen dich läuft.</li></ul><p><b>Hebel:</b> Mit wenig eigenem Geld bewegst du einen großen Betrag. <b>Margin</b> ist das Pfand dafür. <b>Spread</b> ist der kleine Unterschied zwischen Kauf- und Verkaufspreis.</p>`,
+ x:[`Gold steht bei 3.000 $. Du willst nur bei 2.990 $ kaufen: Limit-Order auf 2.990. Fällt Gold nicht so tief, passiert nichts.`,`Du kaufst bei 3.000 $ und setzt den Stop-Loss auf 2.995 $. Fällt Gold dahin, wirst du automatisch rausgeworfen: 5 × 10 = 50 $ Verlust pro MGC, mehr nicht.`,`Mit 1 MNQ bewegst du so viel, als hättest du Nasdaq für zigtausend Dollar gekauft – du hinterlegst aber nur ein Pfand. 50 Punkte gegen dich = 100 $ weg, egal wie klein das Pfand war.`],
+ m:`Hebel macht Gewinne UND Verluste größer. Darum: nie ohne Stop-Loss.`,
+ g:{type:'mc',q:'Welche Order verkauft automatisch, wenn der Preis zu weit gegen dich läuft?',o:['Limit-Order','Market-Order','Stop-Loss'],a:2,w:'Der Stop-Loss ist die Notbremse.'}},
+{t:'Die 1-%-Regel',ill:bars([['Konto am Start',100,'var(--up)','1.000 €'],['Risiko pro Trade (1 %)',1,'var(--down)','10 €'],['Nach 10 Verlusten in Folge',90,'var(--gold)','rund 900 €'],['Ohne Regel: 3 Trades à 300 €',10,'var(--down)','100 €']]),
+ e:`<p>Vor jedem Trade legst du fest, wie viel du <b>höchstens</b> verlieren darfst. Hast du 1.000 €, sind 1 % genau 10 €.</p><ul><li>Höchstens 1 % pro Trade, am Anfang 0,5 %</li><li>Stop-Loss steht, bevor du kaufst – und wird nie weiter weggeschoben</li><li>Tagesstopp: nach 2 % Minus oder 3 Verlusttrades ist Schluss</li><li>Nie nachkaufen, wenn du im Minus bist</li><li>5 Minuten vor und nach wichtigen Wirtschaftsdaten kein neuer Trade</li></ul>`,
+ x:[`Konto 1.000 €, 10 Verluste hintereinander mit je 10 €: Es bleiben 900 €. Ärgerlich, aber du bist noch im Spiel.`,`Konto 1.000 €, 3 Trades mit je 300 € Risiko gehen schief: Es bleiben 100 €. Spiel vorbei.`,`Konto 5.000 $ → 1 % = 50 $. Konto 50.000 $ → 1 % = 500 $.`],
+ m:`Nicht die Strategie entscheidet, ob du überlebst, sondern wie viel du pro Trade riskierst.`,
+ g:{type:'num',q:'Du hast 2.000 €. Wie viele Euro darfst du nach der 1-%-Regel pro Trade höchstens verlieren?',a:20,unit:'€',w:'1 % von 2.000 € sind 20 €.'}},
+{t:'Positionsgröße ausrechnen',ill:`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));gap:8px;text-align:center;font-weight:700"><div class="card">Konto<br><span style="color:var(--pink)">5.000 $</span></div><div class="card">× 1 %<br><span style="color:var(--pink)">= 50 $</span></div><div class="card">Stop 10 Pkt × 2 $<br><span style="color:var(--pink)">= 20 $</span></div><div class="card">50 ÷ 20<br><span style="color:var(--pink)">= 2 Kontrakte</span></div></div>`,
+ e:`<p>Wie viele Kontrakte darfst du kaufen? So rechnest du:</p><p><b>Kontrakte = (Konto × Risiko %) ÷ (Stop in Punkten × Punktwert)</b></p><p>Immer abrunden, nie aufrunden.</p>`,
+ x:[`<b>Nasdaq:</b> Konto 5.000 $, 1 % = 50 $. Stop 10 Punkte × 2 $ = 20 $ pro MNQ. 50 ÷ 20 = 2,5 → <b>2 Kontrakte</b>.`,`<b>Gold:</b> Konto 5.000 $, Stop 3 $ × 10 $ = 30 $ pro MGC. 50 ÷ 30 = 1,67 → <b>1 Kontrakt</b>.`,`<b>Zu klein:</b> Konto 1.000 $, 1 % = 10 $. Stop 10 Punkte MNQ = 20 $. 10 ÷ 20 = 0,5 → <b>0 Kontrakte. Nicht handeln!</b>`],
+ m:`Der Rechner unten im Menü macht das für dich.`,
+ g:{type:'num',q:'Konto 3.000 $, 1 % Risiko, Stop 15 Punkte im Nasdaq (MNQ). Wie viele Kontrakte?',a:1,unit:'Kontrakte',w:'1 % = 30 $. Ein Kontrakt riskiert 15 × 2 = 30 $. Also genau 1.'}},
+{t:'Chance, Risiko, Erwartungswert',ill:bars([['4 Gewinner × 20 €',80,'var(--up)','+80 €'],['6 Verlierer × 10 €',60,'var(--down)','−60 €'],['Ergebnis nach 10 Trades',20,'var(--pink)','+20 €']]),
+ e:`<p>Wenn du 10 € riskierst, willst du mindestens 15 bis 20 € gewinnen können. Dann darfst du sogar <b>öfter falsch als richtig</b> liegen.</p><p>Ist dein Ziel doppelt so weit weg wie dein Stop, bist du ab etwas über 33 von 100 Treffern im Plus (vor Gebühren). Bei 1,5-mal so weit ab etwas über 40.</p><p>Der <b>Erwartungswert</b> sagt, ob dein Rezept auf lange Sicht Geld bringt: Trefferquote × Durchschnittsgewinn − Verlustquote × Durchschnittsverlust.</p>`,
+ x:[`10 Trades: 4 Gewinner mit je +20 €, 6 Verlierer mit je −10 €. Ergebnis: <b>+20 €</b>, obwohl du öfter falsch lagst.`,`Erwartungswert: 0,4 × 20 − 0,6 × 10 = <b>+2 € pro Trade</b>.`,`Umgekehrt: 7 Treffer à +5 €, 3 Verlierer à −20 €: 35 − 60 = <b>−25 €</b>, obwohl du meistens richtig lagst.`],
+ m:`Positiver Erwartungswert = gutes Rezept. Negativer = Finger weg, egal wie gut es sich anfühlt.`,
+ g:{type:'mc',q:'Du riskierst 10 € und willst 20 € gewinnen. Ab welcher Trefferquote bist du (ohne Gebühren) im Plus?',o:['Über 33 %','Über 50 %','Über 70 %'],a:0,w:'Ein Gewinner gleicht zwei Verlierer aus. Also reicht etwas mehr als jeder dritte Trade.'}},
+{t:'Rezept 1: Nasdaq-Ausbruch',ill:chart(ORBc,{box:{i0:0,i1:2,lo:orbLo,hi:orbHi,label:'Kasten: erste 15 Minuten'},marks:[{i:orbEntry,t:'Einstieg'}],lines:[{v:(orbHi+orbLo)/2,label:'Stop: Mitte',col:'var(--down)',dash:true,left:true}],label:'Ausbruch aus dem Kasten'}),
+ e:`<p>Ein <b>Setup</b> ist wie ein Kochrezept: immer dieselben Schritte. So siehst du, ob das Rezept funktioniert – oder ob du nur Glück hattest.</p><ol><li>Hoch und Tief der ersten 15 Minuten nach 15:30 Uhr markieren – das ist dein Kasten (drei 5-Minuten-Kerzen).</li><li>Einstieg erst, wenn eine 5-Minuten-Kerze <b>außerhalb</b> des Kastens schließt, in diese Richtung.</li><li>Stop-Loss auf die Mitte des Kastens, Ziel 1,5- bis 2-mal so weit.</li><li>Höchstens 2 Trades am Tag. Nicht an Tagen mit Zinsentscheid der US-Notenbank.</li></ol>`,
+ x:[`Kasten von 20.000 bis 20.040. Eine Kerze schließt bei 20.046 → Long. Stop bei 20.020 (Mitte) = 26 Punkte Risiko. Ziel bei 2 × 26 = 52 Punkte über dem Einstieg: 20.098.`,`Der Preis sticht kurz über den Kasten, schließt aber wieder drin → <b>kein</b> Einstieg. Das filtert viele Fehlsignale.`],
+ r:`<p>Eine Studie von Zarattini und Aziz (2023) fand den Eröffnungs-Ausbruch im Nasdaq-Fonds QQQ von 2016 bis 2023 profitabel – in einer Variante mit den ersten 5 Minuten. Eine unabhängige Nachrechnung über 11 Jahre kam auf <b>+0,13 R pro Trade vor Kosten</b>, aber nach Spread und Schlupf beim Nasdaq-Future auf <b>etwa 0 R</b>.</p><p>Heißt: Die Idee hat einen kleinen echten Kern, Kosten können ihn aber auffressen. Darum im Tagebuch immer die Gebühren mitzählen.</p>`,
+ m:`Das ist ein Lernrezept, kein Gewinnversprechen. Ob es funktioniert, zeigen erst eure eigenen 50 Beispiele und 100 Übungstrades.`,
+ g:{type:'tap',single:true,q:'Tippe die Kerze an, bei der du nach dem Rezept einsteigst.',cs:ORBc,box:{i0:0,i1:2,lo:orbLo,hi:orbHi,label:'Kasten'},correct:[orbEntry],w:'Erste Kerze, die oberhalb des Kastens schließt.'}},
+{t:'Rezept 2: Gold-Rücksetzer',ill:chart(EMAc,{ema:EMAv,marks:[{i:9,t:'Einstieg',below:true}],label:'Rücksetzer an die Durchschnittslinie'}),
+ e:`<p>Im Aufwärtstrend geht der Preis wie eine Treppe: hoch, kurz runter, wieder hoch. Du kaufst auf der kurzen Stufe nach unten.</p><p>Dafür nutzt du eine Linie namens <b>EMA</b> (Exponential Moving Average, exponentieller gleitender Durchschnitt, im Bild gelb). Sie zeigt den Durchschnittspreis der letzten Kerzen; neue Kerzen zählen mehr.</p><ol><li>15-Minuten-Chart, EMA über 20 Kerzen einblenden.</li><li>Nur Long, wenn der Preis über der steigenden Linie liegt. Short genau umgekehrt.</li><li>Einstieg, wenn der Preis zur Linie zurückkommt und eine Kerze wieder in Trendrichtung schließt.</li><li>Stop-Loss hinter dem letzten Tief, Ziel doppelt so weit.</li></ol>`,
+ x:[`Gold steigt von 2.980 auf 3.010, fällt zurück auf 3.000 (die Linie) und die nächste Kerze schließt grün bei 3.003 → Long. Stop unter dem Tief bei 2.997 = 6 $ × 10 = 60 $ Risiko pro MGC.`,`Die Linie zeigt nach unten → kein Long, egal wie verlockend es aussieht.`],
+ r:`<p>Der Rücksetzer ist eine Form der <b>Trendfolge</b>. Trendfolge ist eine der am besten belegten Strategien – aber über Monate und viele Märkte (siehe Lektion „Strategien im Faktencheck“). Für 15-Minuten-Charts haben wir keine geprüfte Studie gefunden: also selbst testen.</p>`,
+ m:`Jeder von euch wählt am Anfang nur EIN Rezept und EINEN Markt.`,
+ g:{type:'tap',single:true,q:'Tippe die Kerze an, bei der du nach dem Rezept long gehst.',cs:EMAc,ema:EMAv,correct:[9],w:'Nach drei roten Kerzen an der Linie schließt diese Kerze wieder grün.'}},
+{t:'Das Trading-Tagebuch',ill:`<div style="overflow-x:auto"><table class="t" style="font-size:14px;min-width:420px"><tr style="font-weight:700"><td>Datum</td><td>Markt</td><td>Richtung</td><td>Ergebnis</td><td>R</td><td>Regel?</td></tr><tr><td>Mo</td><td>MNQ</td><td>Long</td><td class="pos">+52 $</td><td>+2,0</td><td>ja</td></tr><tr><td>Di</td><td>MNQ</td><td>Short</td><td class="neg">−26 $</td><td>−1,0</td><td>ja</td></tr><tr><td>Mi</td><td>MGC</td><td>Long</td><td class="neg">−90 $</td><td>−1,5</td><td>nein: Stop verschoben</td></tr></table></div><p class="note">Beispiel-Einträge</p>`,
+ e:`<p>Ein <b>Journal</b> ist dein Tagebuch für jeden Trade – auch für Übungstrades. Spalten: Datum, Markt, Rezept, Long oder Short, Einstieg, Stop, Ziel, Ergebnis in R, Regel befolgt?, Screenshot, Gefühl.</p><p><b>R</b> ist dein Risiko pro Trade. +2 R heißt: doppelt so viel gewonnen wie riskiert. So kann man Konten verschiedener Größe vergleichen.</p>`,
+ x:[`Risiko 26 $, Gewinn 52 $ → +2 R.`,`Risiko 60 $, Verlust 90 $ → −1,5 R. Mehr als −1 R heißt fast immer: Stop verschoben. Regelbruch!`,`Einmal pro Woche auswerten: Trefferquote, Durchschnitt in R, Regelbrüche, Erwartungswert.`],
+ m:`Ohne Tagebuch weißt du nach 100 Trades nicht, was funktioniert hat. Mit Tagebuch schon. Der Simulator führt automatisch eins.`,
+ g:{type:'num',q:'Du riskierst 30 € und gewinnst 45 €. Wie viel R ist das?',a:1.5,unit:'R',w:'45 ÷ 30 = 1,5.'}},
+{t:'Trends: Wohin läuft es?',ill:chart(TRc,{lines:[{v:TRc[8].l,label:'letztes Tief',col:'var(--pink)',dash:true,left:true}],marks:[{i:4,t:'höheres Tief',below:true},{i:7,t:'höheres Hoch'},{i:9,t:'Trendbruch',below:true}],label:'Aufwärtstrend mit Trendbruch'}),
+ e:`<p>Ein <b>Aufwärtstrend</b> ist wie eine Treppe nach oben: Jedes Hoch ist höher als das letzte, jedes Tief auch. Ein <b>Abwärtstrend</b> ist die Treppe nach unten. <b>Seitwärts</b> heißt: Der Preis pendelt in einem Kasten.</p><p><b>Worauf läuft das hinaus?</b> Ein Trend läuft eher weiter, als dass er plötzlich umdreht – bis die Treppe bricht. Im Aufwärtstrend ist das der erste <b>Schlusskurs unter dem letzten Tief</b>.</p>`,
+ x:[`Gold macht Hochs bei 3.010, 3.025, 3.040 und Tiefs bei 3.000, 3.015, 3.030 → Aufwärtstrend. Nur Long-Ideen suchen.`,`Danach schließt eine Kerze bei 3.026, also unter dem letzten Tief 3.030 → Treppe gebrochen. Keine neuen Longs mehr, bis wieder höhere Tiefs entstehen.`,`Seitwärts zwischen 20.000 und 20.080 im Nasdaq: Wer hier Trendfolge macht, wird oft hin und her geworfen.`],
+ r:`<p>Trendfolge ist eine der am besten belegten Strategien: Moskowitz, Ooi und Pedersen (2012) fanden in <b>allen 58</b> untersuchten Futures-Märkten (Aktienindizes, Währungen, Rohstoffe, Anleihen), dass die Rendite der letzten 12 Monate die nächste Zeit vorhersagt. Aber: Das gilt über Monate und viele Märkte zusammen, nicht für einzelne 5-Minuten-Kerzen.</p>`,
+ m:`„The trend is your friend“ – bis die Treppe bricht. Gegen einen klaren Trend zu handeln ist für Anfänger die teuerste Angewohnheit.`,
+ g:{type:'tap',single:true,q:'Tippe die Kerze an, bei der der Aufwärtstrend bricht – den ersten Schluss unter dem letzten Tief.',cs:TRc,correct:[9],w:'Hier schließt der Preis zum ersten Mal unter dem letzten Tief.'}},
+{t:'Doppelboden und Doppeltop',ill:chart(Wc,{lines:[{v:neckW,label:'Nackenlinie',col:'var(--pink)',dash:true,left:true}],marks:[{i:4,t:'Boden 1',below:true},{i:8,t:'Boden 2',below:true},{i:confW,t:'Bestätigung'}],label:'Doppelboden W'})+chart(Mc,{lines:[{v:neckM,label:'Nackenlinie',col:'var(--pink)',dash:true,left:true}],marks:[{i:4,t:'Hoch 1'},{i:8,t:'Hoch 2'},{i:confM,t:'Bestätigung',below:true}],label:'Doppeltop M'}),
+ e:`<p><b>Doppelboden (W):</b> Der Preis fällt, prallt zweimal am selben Boden ab. Die Verkäufer schaffen es nicht tiefer. <b>Läuft hinaus auf:</b> eine Wende nach oben – aber erst <b>bestätigt</b>, wenn ein Schlusskurs über der <b>Nackenlinie</b> liegt (dem Hoch zwischen den beiden Böden).</p><p><b>Doppeltop (M):</b> das Spiegelbild oben. Zwei gleiche Hochs, die Käufer schaffen es nicht höher. Läuft hinaus auf eine Wende nach unten, bestätigt bei Schluss unter dem Tal dazwischen.</p>`,
+ x:[`<b>Kursziel (Messregel):</b> Böden bei 98, Nackenlinie bei 103 → Höhe 5. Nach der Bestätigung 5 nach oben abtragen: Ziel 108. Stop unter den Böden.`,`Zwei Tiefs bei 98, der Preis steigt auf 102,5 und fällt wieder – <b>keine</b> Bestätigung, weil er die Nackenlinie 103 nie mit einem Schlusskurs überschritten hat.`],
+ r:`<p>Thomas Bulkowski hat Zehntausende Muster in US-Aktien (Tagescharts) ausgezählt. Doppelboden mit zwei runden Böden: im Schnitt <b>+50 %</b>, in <b>12 %</b> der Fälle schafft der Preis nicht einmal +5 %, Kursziel erreicht in <b>65 %</b>. Mit zwei spitzen Böden: <b>+39 %</b>, <b>16 %</b> Fehlschläge, Ziel in <b>73 %</b>.</p><p>Wichtiger noch: <b>Ohne Bestätigung</b> scheitern Doppelböden in etwa jedem zweiten Fall (44 % im Bullenmarkt, 50 % im Bärenmarkt), Doppeltops im Bullenmarkt sogar in 63 %. Achtung: Bulkowski rechnet mit „perfekten Trades“ über Wochen – echte Ergebnisse sind schlechter.</p>`,
+ m:`Nie vor der Bestätigung einsteigen. Ein halbes W ist kein W.`,
+ g:{type:'tap',single:true,q:'Tippe die Kerze an, die den Doppelboden bestätigt.',cs:Wc,correct:[confW],w:'Erster Schlusskurs über der Nackenlinie.'}},
+{t:'Kopf-Schulter-Formation',ill:chart(HSc,{lines:[{v:neckH,label:'Nackenlinie',col:'var(--pink)',dash:true,left:true}],marks:[{i:2,t:'Schulter'},{i:5,t:'Kopf'},{i:8,t:'Schulter'},{i:confH,t:'Bestätigung',below:true}],label:'Kopf-Schulter-Formation oben'}),
+ e:`<p>Drei Gipfel, der mittlere ist der höchste – wie Kopf und zwei Schultern. Jeder neue Anlauf der Käufer wird schwächer. <b>Läuft hinaus auf:</b> einen Fall, sobald ein Schlusskurs unter der <b>Nackenlinie</b> liegt (der Linie durch die beiden Täler).</p><p>Die <b>umgekehrte</b> Kopf-Schulter-Formation am Boden ist das Spiegelbild und läuft eher auf einen Anstieg hinaus.</p>`,
+ x:[`<b>Kursziel:</b> Kopf bei 104, Nackenlinie bei 96 → Höhe 8. Nach dem Bruch 8 nach unten abtragen: Ziel 88.`,`<b>Geplatztes Muster:</b> Bricht der Preis nach unten aus, steigt dann aber über den Kopf, ist das Muster gescheitert. Dann läuft es oft kräftig in die Gegenrichtung.`],
+ r:`<p>Bulkowski, über 2.800 Kopf-Schulter-Formationen oben (US-Aktien, Bullenmarkt): im Schnitt <b>−16 %</b>, <b>19 %</b> Fehlschläge, Kursziel in <b>51 %</b>. Vor der Bestätigung scheitern <b>38 %</b>. Geplatzte Kopf-Schulter-Tops steigen danach im Schnitt um <b>35 %</b>.</p><p>Die umgekehrte Form am Boden: im Schnitt <b>+45 %</b>, 11 % Fehlschläge, Ziel in 71 % (Bulkowski, über Zweitquellen). Eine Studie vom MIT (Lo, Mamaysky und Wang, 2000) fand mit dem Computer: Muster wie dieses enthalten in US-Aktien 1962–1996 <b>etwas zusätzliche Information</b> und haben „möglicherweise praktischen Wert“ – keine Garantie.</p>`,
+ m:`Das Muster ist ein Hinweis, kein Automat. Bestätigung abwarten, Stop über die rechte Schulter.`,
+ g:{type:'mc',q:'Eine Kopf-Schulter-Formation ist fertig, aber der Preis ist noch über der Nackenlinie. Was tust du?',o:['Sofort short gehen','Auf einen Schlusskurs unter der Nackenlinie warten','Long kaufen, weil es so schön aussieht'],a:1,w:'Erst die Bestätigung – vorher scheitern rund 38 % im Bullenmarkt.'}},
+{t:'Dreiecke, Flaggen, Fehlausbrüche',ill:chart(TRIc,{lines:[{v:triTop,label:'Decke',col:'var(--down)',dash:true,left:true}],marks:[{i:9,t:'Ausbruch'}],label:'Aufsteigendes Dreieck'})+chart(FLc,{marks:[{i:2,t:'Fahnenstange',below:true},{i:6,t:'Fahne',below:true},{i:9,t:'weiter'}],label:'Bullenflagge'})+chart(FKc,{lines:[{v:fkTop,label:'Decke',col:'var(--down)',dash:true,left:true}],marks:[{i:6,t:'Ausbruch?'},{i:9,t:'Falle!',below:true}],label:'Fehlausbruch'}),
+ e:`<p><b>Aufsteigendes Dreieck:</b> Die Decke bleibt gleich, die Böden steigen. Der Druck baut sich auf wie in einer Wasserflasche, die man zusammendrückt. <b>Läuft hinaus auf:</b> einen Ausbruch – oft nach oben.</p><p><b>Flagge:</b> erst ein steiler Anstieg (Fahnenstange), dann eine kurze, leichte Abwärtsbewegung (Fahne). Läuft eher auf eine <b>Fortsetzung</b> nach oben hinaus.</p><p><b>Fehlausbruch (Falle):</b> Der Preis bricht aus, fällt aber sofort zurück ins Muster. Läuft oft in die <b>Gegenrichtung</b> – wer beim Ausbruch gekauft hat, wird ausgestoppt.</p>`,
+ x:[`Nasdaq stößt dreimal an 20.100, die Tiefs steigen: 20.020, 20.050, 20.070. Schluss bei 20.115 → Ausbruch. Stop unter dem letzten Tief 20.070.`,`Gold steigt in 30 Minuten 25 Dollar, dann 4 Kerzen leicht abwärts → Flagge. Einstieg erst, wenn eine Kerze über der Fahne schließt.`,`Ausbruch auf 20.115, nächste Kerze schließt bei 20.085 wieder im Dreieck → Falle. Der Stop schützt dich.`],
+ r:`<p>Bulkowski: Aufsteigende Dreiecke mit Ausbruch nach oben bringen in US-Aktien im Schnitt <b>+43 %</b> (perfekte Trades über Wochen). Für Flaggen haben wir keine Zahl selbst geprüft. Für geplatzte Muster zeigt Bulkowskis Statistik oft starke Bewegungen in die Gegenrichtung.</p>`,
+ m:`Ein Ausbruch zählt erst mit Schlusskurs. Und auch dann kann es eine Falle sein – darum immer Stop.`,
+ g:{type:'swipe',q:'Läuft es eher weiter – oder dreht es eher?',labels:['eher weiter','eher Wende'],cards:[{t:'Bullenflagge nach steilem Anstieg',a:0},{t:'Doppelboden mit Schluss über der Nackenlinie',a:1},{t:'Aufwärtstrend mit immer höheren Tiefs',a:0},{t:'Kopf-Schulter oben, Schluss unter der Nackenlinie',a:1},{t:'Ausbruch aus Dreieck, fällt sofort zurück',a:1}],w:'Flaggen und Trends laufen eher weiter, bestätigte Umkehrmuster und Fallen eher dagegen.'}},
+{t:'Strategien im Faktencheck',ill:rate([['Trendfolge über Monate','stark belegt','var(--up)',90],['Chartmuster mit Bestätigung','teilweise belegt','var(--gold)',55],['Eröffnungs-Ausbruch (Nasdaq)','umstritten','var(--gold)',40],['Einfache Indikator-Regeln','schwach','var(--down)',20],['Daytrading als Beruf','Warnung','var(--down)',5]]),
+ e:`<p>Viele Strategien aus Videos wurden nie seriös getestet. Seriös heißt: <b>nach Kosten</b>, über <b>andere Zeiträume</b> und <b>andere Märkte</b>, am besten von Unabhängigen nachgerechnet.</p><ul><li><b>Trendfolge über Monate – stark belegt.</b> In allen 58 untersuchten Futures-Märkten positiv (Moskowitz, Ooi, Pedersen 2012). Aber: lange Haltedauer, viele Märkte, auch lange Verlustphasen.</li><li><b>Chartmuster – teilweise belegt.</b> Etwas zusätzliche Information (Lo, Mamaysky, Wang 2000). Bulkowskis Zahlen sind „perfekte Trades“. Nur mit Bestätigung und Stop.</li><li><b>Eröffnungs-Ausbruch – umstritten.</b> Studie positiv (Zarattini, Aziz 2023), Nachrechnung nach Kosten beim Nasdaq-Future etwa null.</li><li><b>Einfache Indikator-Regeln, z. B. „Durchschnittslinien kreuzen sich“ – schwach.</b> In US-Futures 1985–2004 nach sauberer Prüfung nur bei 2 von 17 Märkten Gewinne (Park, Irwin).</li><li><b>Daytrading als Beruf – Warnung.</b> In Brasilien verloren 97 % aller Daytrader, die über 300 Tage durchhielten, Geld; nur 1,1 % verdienten mehr als den Mindestlohn (Chague, De-Losso, Giovannetti 2020).</li></ul>`,
+ x:[`<b>Data Snooping</b> (zu viel Ausprobieren): Lass 1.000 Leute je 10-mal eine Münze werfen – im Schnitt wirft einer 10-mal Kopf. Ist er ein Münz-Genie? Nein. Genauso findet, wer 1.000 Regeln testet, zufällig eine, die früher super war.`,`Ein Video zeigt „+1.484 % im Backtest“. Fragen: Nach Kosten? In anderen Jahren? Bei einer Nachrechnung genau dieses Eröffnungs-Ausbruchs reichte es, einen einzigen Montag herauszunehmen – dann verlor die klassische Version Geld.`],
+ m:`Gute Strategie = getestet nach Kosten, in anderen Zeiträumen und Märkten. Fehlt das, ist es Marketing.`,
+ g:{type:'mc',q:'Welche Strategie ist in der Forschung am besten belegt?',o:['Trendfolge über Monate in vielen Märkten','Doppelboden auf dem 1-Minuten-Chart','Memecoin-Signale aus einer Telegram-Gruppe'],a:0,w:'Trendfolge über Monate ist über viele Märkte und Jahrzehnte belegt.'}},
+{t:'Paper Trading und der Lernplan',ill:steps([['Theorie (Woche 1–2)','Diese Lektionen. Ziel: Punktwerte im Kopf, Stop sicher setzen.'],['Ein Rezept (Woche 3–6)','50 alte Beispiele suchen und aufschreiben.'],['Übungstrades (mind. 8 Wochen)','100 Trades in Echtzeit mit Spielgeld.'],['Kleines echtes Geld','Oder günstige Prop-Challenge, halbe Größe.'],['Steigern','Erst nach 3 Monaten im Plus.']]),
+ e:`<p><b>Paper Trading</b> ist der Spielgeld-Modus: echte Kurse, falsches Geld – wie ein Fahrsimulator. In TradingView ist er eingebaut.</p><p>Ziel für Phase 2: Erwartungswert positiv, größter Rückgang unter 10 %, unter 10 % Regelbrüche.</p>`,
+ x:[`Nach 100 Übungstrades: 42 % Treffer, Ø Gewinn +1,9 R, Ø Verlust −1 R. Erwartungswert: 0,42 × 1,9 − 0,58 × 1 = <b>+0,22 R</b> → weiter zu Phase 3.`,`Nach 100 Übungstrades: Erwartungswert −0,1 R → zurück zu Phase 1, Rezept verbessern.`],
+ m:`Wer ein Ziel nicht schafft, geht eine Phase zurück. Rechnet mit 4 bis 6 Monaten bis zum ersten echten Geld.`,
+ g:{type:'order',q:'Tippe die Phasen in der richtigen Reihenfolge an.',items:['Theorie','Ein Rezept testen','100 Übungstrades','Kleines echtes Geld','Steigern'],w:'Erst üben, dann Geld – wie beim Führerschein.'}},
+{t:'Der Kopf spielt mit',ill:`<div><div style="height:22px;border-radius:11px;background:linear-gradient(90deg,var(--up),var(--gold),var(--down))"></div><div style="display:flex;justify-content:space-between;font-weight:700;margin-top:6px;font-size:14px"><span>ruhig: handeln ok</span><span>genervt: Pause</span><span>wütend: aus!</span></div></div>`,
+ e:`<p>Dein größter Gegner bist oft du selbst:</p><ul><li>Nach einem Verlust willst du es sofort „zurückholen“ (Rache-Trade).</li><li>Nach Gewinnen wirst du übermütig und handelst zu groß.</li><li>Aus Angst schiebst du den Stop-Loss weiter weg.</li></ul>`,
+ x:[`Wie Autofahren mit Wut im Bauch: Du fährst schneller und riskanter, obwohl du es besser weißt.`,`3 Verluste am Vormittag → Tagesstopp → App zu, raus an die frische Luft. Morgen ist ein neuer Tag.`],
+ m:`Regeln aufschreiben und neben den Bildschirm legen. Gutes Lesefutter: „Trading in the Zone“ von Mark Douglas.`,
+ g:{type:'mc',q:'Du hattest heute 3 Verlusttrades. Was sagt die Regel?',o:['Größer handeln, um es zurückzuholen','Schluss für heute','Stop-Loss weiter weg setzen'],a:1,w:'Tagesstopp. Morgen ist ein neuer Tag.'}},
+{t:'Das erste echte Geld',ill:bars([['Übungsgröße',100,'var(--soft)','2 Kontrakte'],['Erste echte Trades',50,'var(--pink)','1 Kontrakt']]),
+ e:`<p>Gleiche Regeln wie beim Üben, aber <b>halbe Größe</b>.</p><p>Mit Micro-Futures braucht man nach unserer Schätzung <b>2.000 € oder mehr</b>, damit 1 % für einen sinnvollen Stop reicht (10 Punkte im MNQ = 20 $). Wer weniger hat, nimmt lieber eine günstige Prop-Challenge – da ist der Verlust nur die Gebühr.</p><p>Nach 50 echten Trades vergleichen: Sind die Zahlen ähnlich wie beim Üben? Viel schlechter heißt fast immer: Kopf – zurück zu Phase 2.</p>`,
+ x:[`Konto 2.500 €, 1 % = 25 €. Stop 10 Punkte MNQ = 20 $, also weniger als 25 € → 1 Kontrakt passt.`,`Konto 500 €, 1 % = 5 €. Selbst 1 MNQ mit 10 Punkten Stop riskiert mehr → nicht handeln.`],
+ m:`Nur Geld, dessen Verlust nicht wehtut. Kein Spar-, Umzugs- oder Notfallgeld – und niemals Kredit.`,
+ g:{type:'mc',q:'Du hast 500 € und willst Micro-Futures handeln. Was ist sinnvoller?',o:['Trotzdem mit 5 Kontrakten loslegen','Günstige Prop-Challenge oder weiter üben','Einen Kredit aufnehmen'],a:1,w:'Mit 500 € passt kein sinnvoller Stop in die 1-%-Regel.'}},
+{t:'Prop Firms und Funded Accounts',ill:dots,
+ e:`<p>Eine <b>Prop Firm</b> (Proprietary Trading Firm, Eigenhandelsfirma) ist wie ein Probetraining: Du zahlst eine Gebühr und bekommst ein Prüfungskonto. Schaffst du das Gewinnziel, ohne zu viel zu verlieren, bekommst du ein <b>Funded Account</b> (finanziertes Konto). Die Gewinne dort werden dir großteils ausgezahlt – obwohl auch dieses Konto meist simuliert ist.</p>
+<p><b>Beispiel Topstep, 50K-Konto</b> (laut Topstep-Hilfeseiten, Stand Dezember 2026):</p>
+<table class="t"><tr><td>Preis</td><td>49 $ pro Monat + 149 $ Aktivierung nach Bestehen, oder 95 $ pro Monat ohne Aktivierung</td></tr><tr><td>Gewinnziel</td><td>3.000 $</td></tr><tr><td>Maximaler Verlust</td><td>2.000 $. Die Grenze steigt mit deinem Kontostand am Tagesende und stoppt beim Startwert. Geprüft wird aber in Echtzeit, auch offene Trades zählen.</td></tr><tr><td>Tagesverlustgrenze</td><td>1.000 $, optional beim Kauf wählbar</td></tr><tr><td>Bester Tag</td><td>unter 55 % des Gewinnziels (unter 1.650 $)</td></tr><tr><td>Größe</td><td>höchstens 5 Mini oder 50 Micro gleichzeitig</td></tr><tr><td>Dein Anteil</td><td>90 % (für Neukunden seit 12.01.2026)</td></tr><tr><td>Auszahlung</td><td>pro Antrag höchstens die Hälfte des Kontos, mit Obergrenze – im Dashboard prüfen</td></tr></table>`,
+ x:[`Du startest mit 50.000 $, Grenze bei 48.000 $. Am Abend stehst du bei 51.000 $ → die Grenze steigt auf 49.000 $.`,`Kosten bei 2 Monaten bis zum Bestehen: 2 × 49 + 149 = <b>247 $</b>, bevor ein Cent zurückkommt.`,`Dein bester Tag bringt 2.000 $ von 3.000 $ Ziel → über 55 %. Dein Ziel erhöht sich, du musst weiter handeln.`],
+ m:`Erst nach Phase 2. Höchstens 3 Versuche, danach zurück ins Üben. Andere Futures-Firmen: Apex Trader Funding, My Funded Futures, Tradeify. Für echte Einzelaktien: Trade The Pool.`,
+ g:{type:'mc',q:'Wie viele von 100 Käufern einer Prop-Challenge bekommen laut der größten Auswertung je eine Auszahlung?',o:['Ungefähr 7','Ungefähr 40','Ungefähr 80'],a:0,w:'Rund 14 bestehen, rund 7 bekommen Geld ausgezahlt.'}},
+{t:'Memecoins',ill:chart(RUGc,{marks:[{i:7,t:'Erfinder verkauft alles'},{i:3,t:'Hype startet',below:true}],label:'Rug Pull: steiler Anstieg, dann Absturz'}),
+ e:`<p>Bei Memecoins kann jeder in 5 Minuten eine eigene Münze erfinden. Viele Erfinder kaufen ganz früh billig, lassen andere den Preis hochtreiben und verkaufen dann alles auf einmal. Der Preis stürzt auf fast null – das heißt <b>Rug Pull</b> („Teppich wegziehen“).</p><ul><li>Eigener Mini-Topf: höchstens 5 % eures Trading-Geldes. Leer = Pause bis nächsten Monat.</li><li>Eigene Wallet (digitales Portemonnaie) nur für Memecoins.</li><li>Die 12 oder 24 Wiederherstellungs-Wörter (Seed Phrase) gibst du NIE irgendwo ein.</li><li>Verdoppelt? Einsatz rausnehmen.</li><li>Keine Telegram-Gruppen, „Signale“ oder Kopier-Bots von Fremden.</li></ul>`,
+ x:[`Im März 2026 hatten auf der Plattform Pump.fun rund 96 von 100 Wallets einen Verlust oder weniger als 500 $ Gewinn.`,`<b>Mint Authority</b> aktiv = der Erfinder kann neue Münzen drucken und deine wertlos machen. <b>Freeze Authority</b> aktiv = er kann deine Münzen einfrieren, du kannst nicht mehr verkaufen.`],
+ m:`Memecoins frühestens ab Phase 3, mit 20 bis 50 € zum Üben. Ein bestandener Check senkt das Risiko, garantiert aber nichts.`,
+ g:{type:'swipe',q:'Rug-Pull-Radar: Ist das ein Warnsignal?',labels:['Okay','Warnsignal'],cards:[{t:'Mint Authority: entzogen',a:0},{t:'Freeze Authority: aktiv',a:1},{t:'Die 10 größten Halter besitzen 70 %',a:1},{t:'Liquidität: verbrannt',a:0},{t:'Fremder in Telegram will deine 24 Wörter',a:1}],w:'Aktive Rechte, wenige Großhalter und Fragen nach der Seed Phrase sind Warnsignale.'}},
+{t:'Steuern in Deutschland',ill:`<table class="t"><tr><td style="color:var(--up)">steuerfrei</td><td>Krypto und Xetra-Gold nach über 1 Jahr · Krypto-Gewinne unter 1.000 € im Jahr · Kapitalgewinne bis 1.000 € (Freistellungsauftrag)</td></tr><tr><td style="color:var(--gold)">26,375 %</td><td>Aktien, ETF, Futures, Differenzkontrakte (Abgeltungsteuer 25 % + Solidaritätszuschlag)</td></tr><tr><td style="color:var(--down)">persönlicher Satz</td><td>Krypto unter 1 Jahr über 1.000 € Gewinn · meist auch Prop-Firm-Auszahlungen</td></tr></table>`,
+ e:`<ul><li><b>Aktien, ETF, Futures, Differenzkontrakte:</b> 25 % Abgeltungsteuer + Solidaritätszuschlag = 26,375 % (plus Kirchensteuer, falls ihr zahlt). Die ersten 1.000 € Kapitalgewinn pro Person und Jahr sind frei – dafür beim Broker einen Freistellungsauftrag stellen.</li><li><b>Verluste aus Futures:</b> voll mit Gewinnen verrechenbar – die alte 20.000-€-Grenze ist seit dem Jahressteuergesetz 2024 weg.</li><li><b>Verluste aus Aktien:</b> zählen bisher nur gegen Aktiengewinne. Das Bundesverfassungsgericht hat diese Regel am 17.11.2026 für verfassungswidrig erklärt; sie gilt längstens bis Ende 2027.</li><li><b>Krypto:</b> nach über 1 Jahr steuerfrei. Darunter frei nur, wenn alle privaten Verkaufsgewinne im Jahr unter 1.000 € bleiben – sonst ist alles steuerpflichtig. Auch Coin gegen Coin tauschen zählt als Verkauf.</li><li><b>Geplant, noch kein Gesetz</b> (Stand 15.12.2026): Für Krypto, das ab 01.01.2027 gekauft wird, soll die Haltefrist fallen und 25 % Abgeltungsteuer gelten. Ältere Bestände sollen geschützt bleiben.</li><li><b>Xetra-Gold, Goldbarren:</b> nach über 1 Jahr steuerfrei. Gold-Futures nicht.</li><li><b>Prop-Firm-Auszahlungen:</b> meist sonstige Einkünfte zu deinem persönlichen Steuersatz; wer es dauerhaft wie ein Geschäft betreibt, braucht eventuell ein Gewerbe. Vorher Steuerberater fragen und im Ausbildungsvertrag nach Nebentätigkeiten schauen.</li></ul>`,
+ x:[`Bitcoin im März 2025 gekauft, im Juni 2026 mit 3.000 € Gewinn verkauft → über 1 Jahr → <b>steuerfrei</b>.`,`Memecoin nach 2 Wochen mit 1.200 € Gewinn verkauft (sonst nichts) → über 1.000 € → <b>alle 1.200 € steuerpflichtig</b>.`,`Futures-Gewinn 1.500 €, Freistellungsauftrag 1.000 € → 500 € × 26,375 % = <b>131,88 €</b> Steuer.`],
+ m:`Kryptobörsen in der EU erfassen eure Geschäfte seit 01.01.2026 und melden sie bis 31.07.2027 erstmals ans Finanzamt. Jeden Trade dokumentieren. Keine Steuerberatung.`,
+ g:{type:'swipe',q:'Steuer-Ampel: steuerfrei oder steuerpflichtig? (eine Person, keine anderen Verkäufe)',labels:['steuerfrei','steuerpflichtig'],cards:[{t:'Memecoin nach 1 Monat, 800 € Gewinn',a:0},{t:'Memecoin nach 2 Wochen, 1.200 € Gewinn',a:1},{t:'Xetra-Gold nach 13 Monaten, 900 € Gewinn',a:0},{t:'Coin gegen Coin getauscht nach 3 Monaten, 1.500 € Gewinn',a:1},{t:'Prop-Firm-Auszahlung 1.500 €',a:1}],w:'Freigrenze 1.000 €: darüber ist der ganze Gewinn steuerpflichtig.'}},
+{t:'Zu zweit lernen',ill:`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="card"><b>Person 1</b><br><span class="small">eigenes Konto · eigenes Tagebuch · eigenes Tempo</span></div><div class="card"><b>Person 2</b><br><span class="small">eigenes Konto · eigenes Tagebuch · eigenes Tempo</span></div><div class="card" style="grid-column:1/-1;background:var(--ice);border:0"><b>Gemeinsam:</b> Sonntags 30 Minuten Auswertung · ein Verlust-Budget pro Monat</div></div>`,
+ e:`<p>Zu zweit lernt man schneller, weil einer die Fehler des anderen sieht. Gefährlich wird es, wenn ihr euch hochschaukelt („Lass mal mehr reingehen!“).</p><ul><li>Jeder hat sein eigenes Konto und Tagebuch.</li><li>Gleicher Plan, eigenes Tempo.</li><li>Einmal pro Woche 30 Minuten Auswertung: Zahlen zeigen, je einen guten und einen schlechten Trade erklären.</li><li>Ein gemeinsames Verlust-Budget pro Monat. Weg = beide Pause.</li></ul>`,
+ x:[`Sonntag: Person 1 hat 12 Trades, 2 Regelbrüche. Person 2 hat 8 Trades, 0 Regelbrüche. Die Woche „gewinnt“ Person 2 – auch wenn Person 1 mehr Geld gemacht hat.`],
+ m:`Verglichen wird, wer seine Regeln am besten eingehalten hat – nicht, wer mehr Gewinn gemacht hat.`,
+ g:{type:'mc',q:'Was vergleicht ihr in der Wochenrunde?',o:['Wer mehr Gewinn hat','Wer seine Regeln besser eingehalten hat','Wer mehr Trades gemacht hat'],a:1,w:'Regeltreue ist das Einzige, was ihr selbst voll in der Hand habt.'}}
+];
+const S=[['Grundlagen',0,4],['Schutz',5,7],['Rezepte',8,10],['Chartmuster und Strategien',11,15],['Üben',16,17],['Echtgeld',18,22]];
+const W=[['Broker','Die Firma, über die du an der Börse kaufst und verkaufst.'],['Chart','Die Kurve, die zeigt, wie sich der Preis bewegt hat.'],['Differenzkontrakt (Contract for Difference, CFD)','Eine Wette mit dem Broker auf die Preisänderung, meist mit Hebel. Die meisten Privatkonten verlieren damit.'],['Drawdown','Wie weit dein Konto vom höchsten Stand runtergegangen ist.'],['EMA (Exponential Moving Average)','Exponentieller gleitender Durchschnitt: Linie mit dem Durchschnittspreis der letzten Kerzen, neue zählen mehr.'],['Erwartungswert','Rechnung, ob ein Rezept auf lange Sicht Geld bringt. Positiv = gut.'],['ETF (Exchange Traded Fund)','Börsengehandelter Fonds: ein ganzer Korb Aktien in einem Wertpapier.'],['ETC (Exchange Traded Commodity)','Börsengehandeltes Rohstoffpapier, z. B. Xetra-Gold.'],['Freeze Authority','Recht des Coin-Erfinders, deine Münzen einzufrieren. Sollte entzogen sein.'],['Funded Account','Finanziertes Konto bei einer Prop Firm, nachdem du die Prüfung bestanden hast.'],['Future','Vertrag: „Ich kaufe später zum Preis von heute.“ Du handelst nur die Preisänderung.'],['Hebel','Mit wenig eigenem Geld einen großen Betrag bewegen. Gewinne und Verluste werden größer.'],['Journal','Tagebuch für jeden Trade.'],['Kerze','Balken im Chart für einen Zeitraum. Zeigt Start, Ende, höchsten und tiefsten Preis.'],['Limit-Order','„Kauf nur zum Preis X oder billiger.“'],['Liquidität','Wie viele gerade kaufen und verkaufen. Wenig Liquidität = du wirst schwer los, was du hast.'],['Long','Du setzt darauf, dass der Preis steigt.'],['Margin','Das Pfand, das der Broker verlangt, damit du mit Hebel handeln darfst.'],['Market-Order','„Kauf sofort, egal zu welchem Preis.“'],['MGC (Micro Gold Future)','Kleiner Gold-Vertrag über 10 Unzen: 1 Dollar Goldbewegung = 10 Dollar.'],['Mint Authority','Recht des Coin-Erfinders, neue Münzen zu drucken. Sollte entzogen sein.'],['MNQ (Micro E-mini Nasdaq-100 Future)','Kleiner Nasdaq-Vertrag: 1 Punkt = 2 Dollar.'],['Paper Trading','Spielgeld-Modus: echte Kurse, falsches Geld.'],['Prop Firm (Proprietary Trading Firm)','Eigenhandelsfirma: Du zahlst für eine Prüfung und handelst danach mit deren Konto.'],['R','Dein Risiko pro Trade als Einheit. +2 R = doppelt so viel gewonnen wie riskiert.'],['Rug Pull','Der Erfinder eines Coins verkauft plötzlich alles, der Preis stürzt auf fast null.'],['Seed Phrase','Die 12 oder 24 Wiederherstellungs-Wörter einer Wallet. Wer sie hat, hat dein Geld.'],['Setup','Dein festes Rezept: wann rein, wo der Stop, wo das Ziel.'],['Short','Du setzt darauf, dass der Preis fällt.'],['Spread','Unterschied zwischen Kauf- und Verkaufspreis.'],['Stop-Loss','Die Notbremse: verkauft automatisch, wenn der Preis zu weit gegen dich läuft.'],['Trend','Die grobe Richtung: hoch, runter oder seitwärts.'],['Unterstützung / Widerstand','Boden und Decke: Preise, an denen der Kurs früher oft umgedreht hat.'],['Volatilität','Wie wild sich ein Preis bewegt.'],['Wallet','Digitales Portemonnaie für Krypto.']];
+const CL=[['Jeden Tag vor dem Trading',['Wirtschaftskalender für heute geprüft','Ich bin ausgeruht, nicht wütend oder gestresst','Mein Tagesstopp ist klar','Meine Regeln liegen neben mir']],['Vor dem ersten echten Trade',['Phase 0 bis 2 bestanden, mindestens 100 Übungstrades im Tagebuch','Erwartungswert beim Üben nach Gebühren positiv','Schriftlicher Plan: Markt, Rezept, Risiko pro Trade, Tagesstopp','Nur Geld auf dem Konto, dessen Verlust nicht wehtut','Positionsgröße ausgerechnet, Stop-Loss steht fest','Freistellungsauftrag beim Broker gestellt']],['Vor dem Kauf einer Prop-Challenge',['Phase 2 bestanden','Verlustgrenze verstanden (Tagesende, Echtzeit oder fest)','Verbote gelesen: über Nacht halten, Nachrichten-Trading, Konten kopieren','Auszahlungsregeln gelesen: Mindesttage, Mindestbetrag, Obergrenzen','Firma erlaubt Kunden aus Deutschland','Firma seit Jahren am Markt, echte Auszahlungsnachweise','Budget: höchstens 3 Versuche']],['Vor jedem Memecoin-Kauf',['Liquidität gesperrt oder verbrannt','Mint Authority entzogen','Freeze Authority entzogen','Die 10 größten Halter besitzen zusammen unter einem Viertel','Echtes Handelsvolumen über mehrere Stunden','Betrag passt in meinen Mini-Topf']]];
+const FC=[['F','Topstep-Gewinnaufteilung','Vorher: 100 % der ersten 10.000 $, dann 90 %. Richtig: Für Neukunden seit 12.01.2026 gelten 90 % von Anfang an.'],['F','Topstep-Konsistenzregel','Vorher: bester Tag unter 50 %. Richtig: unter 55 % des Gewinnziels (1.650 $ beim 50K-Konto).'],['F','TradingView Bar-Replay','Vorher: kostenlos für 5-Minuten-Charts. Richtig: gratis nur Tageskerzen, Minuten-Charts ab bezahltem Abo.'],['T','Verlustquote Differenzkontrakte','Vorher: 52 bis 78 %. Richtig: je nach Anbieter etwa 50 % (eToro) bis 83 % (Libertex).'],['T','Prop Firms und Aktien','Vorher: kaum Einzelaktien. Genauer: Es gibt wenige reine Aktien-Firmen, z. B. Trade The Pool.'],['T','Topstep-Tagesverlustgrenze','Vorher: fest 1.000 $. Richtig: 1.000 $, aber optional beim Kauf wählbar.'],['T','Topstep-Verlustgrenze','Vorher: unklar ob Tagesende oder Echtzeit. Richtig: Grenze steigt mit Tagesend-Stand, Prüfung in Echtzeit inkl. offener Trades.'],['T','Aktien-Verlustverrechnung','Neu: Bundesverfassungsgericht hat die Regel am 17.11.2026 gekippt, sie gilt längstens bis Ende 2027.'],['T','Krypto-Haltefrist','Neu: Entwurf für Käufe ab 01.01.2027 mit 25 % Abgeltungsteuer, noch kein Gesetz.'],['T','Prop-Firm-Steuer','Vorher: wahrscheinlich gewerblich. Genauer: meist sonstige Einkünfte zum persönlichen Satz, Gewerbe bei dauerhaftem Betrieb möglich.'],['T','Meldung der Kryptobörsen','Vorher: melden seit 01.01.2026. Genauer: erfassen seit 01.01.2026, erste Meldung bis 31.07.2027.'],['B','Punktwerte MNQ (2 $) und MGC (10 $)','Bestätigt durch CME Group.'],['B','14 % bestehen, 7 % Auszahlung','Bestätigt: FPFX Tech, über 300.000 Konten, veröffentlicht 18.09.2024.'],['B','Alle Rechenbeispiele und Quiz-Lösungen','Per Code nachgerechnet.'],['B','Neu: Trendfolge in 58 Futures-Märkten','Moskowitz, Ooi, Pedersen (2012) und AQR-Originaldaten.'],['B','Neu: Bulkowski-Zahlen zu Doppelboden, Kopf-Schulter, Dreieck','Direkt von thepatternsite.com; Kopf-Schulter am Boden nur über Zweitquellen.'],['B','Neu: Fehlschläge ohne Bestätigung','thepatternsite.com, Seite „Confirmation“.'],['T','Neu: Eröffnungs-Ausbruch','Studie positiv, eine unabhängige Nachrechnung nach Kosten etwa null – daher „umstritten“.'],['B','Neu: Indikator-Regeln und Data Snooping','Park und Irwin (2 von 17 Futures-Märkten), Sullivan, Timmermann, White.'],['B','Neu: 97 % der Daytrader in Brasilien mit Verlust','Chague, De-Losso, Giovannetti (2020).']];
+
+/* ---------- State ---------- */
+let st={done:[],ck:{},xp:0};
+try{const s=JSON.parse(localStorage.getItem('tl-v1'));if(s)st=Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('tl-v1',JSON.stringify(st))}catch(e){}};
+const isDone=i=>st.done.includes(i);
+if(!st.v3){st.done=st.done.map(i=>i>10?i+5:i);st.v3=1;save()}
+function addXP(n){st.xp=(st.xp||0)+n;save();updTop()}
+function updTop(){$('xpchip').textContent=(st.xp||0)+' XP';$('lchip').textContent=st.done.length+' / '+L.length+' Lektionen';$('pbar').style.width=(st.done.length/L.length*100)+'%'}
+
+/* ---------- Lesson list & view ---------- */
+const gname={mc:'Quiz',num:'Rechnen',tap:'Antippen',order:'Reihenfolge',swipe:'Karten'};
+function drawList(){$('stations').innerHTML=S.map((s,si)=>`<div class="station"><h3>${s[0]}<span>Station ${si+1}</span></h3>${L.slice(s[1],s[2]+1).map((l,k)=>{const i=s[1]+k;return `<button class="lrow${isDone(i)?' done':''}" data-l="${i}"><span class="n">${isDone(i)?'✓':i+1}</span><b>${l.t}</b><span class="g">${gname[l.g.type]}</span></button>`}).join('')}</div>`).join('')}
+let cur=0;
+function openLesson(i){cur=i;const l=L[i];
+  $('lesson').innerHTML=`<div class="top"><button class="back" data-act="back">‹ Übersicht</button><span class="small">Lektion ${i+1} von ${L.length}</span></div>
+  <h2>${l.t}</h2>
+  <div class="ill">${l.ill}</div>
+  <div class="blk"><h3>Einfach erklärt</h3>${l.e}</div>
+  <div class="blk"><h3>Beispiele</h3><div class="ex">${l.x.map(x=>`<div class="card">${x}</div>`).join('')}</div></div>
+  ${l.r?`<div class="blk card fr"><h3>Was die Forschung sagt</h3>${l.r}</div>`:''}
+  <div class="blk card merke"><h3>Merk dir</h3><p>${l.m}</p></div>
+  <div class="game" id="lg"></div>
+  <div class="lnext">${i>0?'<button class="btn ghost" data-act="prev">Zurück</button>':''}<button class="btn" data-act="fin">${i<L.length-1?'Weiter':'Fertig'}</button></div>`;
+  renderGame($('lg'),l.g,ok=>{if(ok)addXP(10)});
+  show('lesson');window.scrollTo(0,0)}
+
+/* ---------- Game engine ---------- */
+function renderGame(el,g,done){
+  let solved=false;const fin=ok=>{if(!solved){solved=true;done&&done(ok)}};
+  const head=`<h3>Minispiel · ${gname[g.type]}</h3><p class="q">${g.q}</p>`;
+  if(g.type==='mc'){
+    el.innerHTML=head+g.o.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')+'<p class="fb"></p>';
+    el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;el.querySelectorAll('.opt').forEach(x=>x.classList.remove('right','wrong'));const fb=el.querySelector('.fb');
+      if(+b.dataset.k===g.a){b.classList.add('right');fb.className='fb ok';fb.textContent='Richtig! '+g.w;fin(true)}else{b.classList.add('wrong');fb.className='fb no';fb.textContent='Noch nicht – versuch es nochmal.'}}}
+  if(g.type==='num'){
+    el.innerHTML=head+`<div class="numrow"><input type="number" inputmode="decimal" step="any" aria-label="Deine Antwort in ${g.unit}" placeholder="Antwort in ${g.unit}"><button class="btn">Prüfen</button></div><p class="fb"></p>`;
+    const inp=el.querySelector('input'),fb=el.querySelector('.fb');
+    const chk=()=>{const v=parseFloat(String(inp.value).replace(',','.'));if(isNaN(v))return;if(Math.abs(v-g.a)<1e-6){fb.className='fb ok';fb.textContent='Richtig! '+g.w;fin(true)}else{fb.className='fb no';fb.textContent='Noch nicht. Tipp: Schritt für Schritt rechnen.'}};
+    el.querySelector('.btn').onclick=chk;inp.onkeydown=e=>{if(e.key==='Enter')chk()}}
+  if(g.type==='tap'){
+    el.innerHTML=head+`<div class="tapsvg">${chart(g.cs,{tap:1,box:g.box,ema:g.ema})}</div><div class="numrow" style="margin-top:10px"><button class="btn">Prüfen</button></div><p class="fb"></p>`;
+    const sel=new Set(),fb=el.querySelector('.fb');
+    el.querySelector('svg').onclick=e=>{const c=e.target.closest('.cnd');if(!c)return;const i=+c.dataset.i;if(g.single){sel.clear();el.querySelectorAll('.cnd').forEach(x=>x.classList.remove('sel'))}
+      if(sel.has(i)){sel.delete(i);c.classList.remove('sel')}else{sel.add(i);c.classList.add('sel')}};
+    el.querySelector('.btn').onclick=()=>{const ok=sel.size===g.correct.length&&g.correct.every(i=>sel.has(i));
+      if(ok){fb.className='fb ok';fb.textContent='Richtig! '+g.w;fin(true)}else{fb.className='fb no';fb.textContent=sel.size?'Nicht ganz – schau nochmal genau hin.':'Tippe erst eine Kerze an.';if(g.once&&sel.size){el.querySelectorAll('.cnd').forEach(c=>{if(g.correct.includes(+c.dataset.i))c.classList.add('sel')});fb.textContent='Nicht ganz – markiert sind die richtigen.';fin(false)}}}}
+  if(g.type==='order'){
+    const mix=shuffle(g.items);let pick=[];
+    el.innerHTML=head+`<div class="picked"></div><div class="ordlist">${mix.map(t=>`<button>${t}</button>`).join('')}</div><p class="fb"></p>`;
+    const pk=el.querySelector('.picked'),fb=el.querySelector('.fb');
+    el.querySelector('.ordlist').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('used'))return;b.classList.add('used');pick.push(b.textContent);pk.innerHTML=pick.map((t,i)=>`<div>${i+1}. ${t}</div>`).join('');
+      if(pick.length===g.items.length){if(pick.every((t,i)=>t===g.items[i])){fb.className='fb ok';fb.textContent='Richtig! '+g.w;fin(true)}else{fb.className='fb no';fb.textContent='Reihenfolge stimmt nicht – nochmal.';setTimeout(()=>{pick=[];pk.innerHTML='';el.querySelectorAll('.ordlist button').forEach(x=>x.classList.remove('used'));fb.textContent=''},1400)}}}}
+  if(g.type==='swipe'){
+    let k=0,right=0;const cards=g.cards;
+    el.innerHTML=head+`<div class="swipe"><div class="scard"></div></div><div class="swbtns"><button class="btn" style="background:var(--up)">${g.labels[0]}</button><button class="btn" style="background:var(--down)">${g.labels[1]}</button></div><p class="fb"></p>`;
+    const sc=el.querySelector('.scard'),fb=el.querySelector('.fb'),bs=el.querySelectorAll('.swbtns .btn');
+    const showc=()=>{sc.className='scard';sc.textContent=cards[k].t+`  (${k+1}/${cards.length})`};showc();
+    bs.forEach((b,ans)=>b.onclick=()=>{if(k>=cards.length)return;const ok=ans===cards[k].a;if(ok)right++;fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'Richtig!':'Falsch – das ist '+g.labels[cards[k].a]+'.';
+      sc.classList.add(ans?'r':'l');k++;setTimeout(()=>{if(k<cards.length)showc();else{sc.className='scard';sc.textContent=right+' von '+cards.length+' richtig.';fb.className='fb '+(right===cards.length?'ok':'no');fb.textContent=g.w;fin(right===cards.length)}},300)})}
+}
+
+/* ---------- Routing ---------- */
+const views=['lernen','simulator','spiele','rechner','mehr'];
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(v==='lesson'&&a.dataset.v==='lernen')));if(v==='simulator')simResize()}
+function route(){const h=location.hash.slice(1);show(views.includes(h)?h:'lernen')}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('nav.tabs a').forEach(a=>a.addEventListener('click',()=>{if(location.hash==='#'+a.dataset.v){route();window.scrollTo(0,0)}}));
+document.addEventListener('click',e=>{
+  const r=e.target.closest('.lrow');if(r){openLesson(+r.dataset.l);return}
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+  if(act==='back'){drawList();route();window.scrollTo(0,0)}
+  if(act==='prev')openLesson(cur-1);
+  if(act==='fin'){if(!isDone(cur)){st.done.push(cur);addXP(20)}save();drawList();updTop();if(cur<L.length-1)openLesson(cur+1);else{route();window.scrollTo(0,0)}}
+});
+
+/* ---------- Price engine (random walk) ---------- */
+function Engine(base,vol){this.base=base;this.vol=vol;this.p=base;this.c=[];this.cur=null;this.ticks=0;for(let i=0;i<60;i++)this.candle(10)}
+Engine.prototype.tick=function(){const drift=(this.base-this.p)*0.002;this.p+= (Math.random()-.5)*2*this.vol+drift+(Math.random()<.03?(Math.random()-.5)*this.vol*8:0);this.p=Math.round(this.p*4)/4;
+  if(!this.cur)this.cur={o:this.p,h:this.p,l:this.p,c:this.p};this.cur.h=Math.max(this.cur.h,this.p);this.cur.l=Math.min(this.cur.l,this.p);this.cur.c=this.p;
+  if(++this.ticks>=10){this.c.push(this.cur);if(this.c.length>200)this.c.shift();this.cur=null;this.ticks=0}};
+Engine.prototype.candle=function(n){for(let i=0;i<n;i++)this.tick()};
+Engine.prototype.view=function(n){return this.c.slice(-(n-1)).concat(this.cur?[this.cur]:[])};
+function drawCanvas(cv,cs,o={}){const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  const up=css('--up'),dn=css('--down'),ink=css('--soft'),line=css('--line');
+  const pr=o.axis?62:8,pt=o.pt||46,pb=10;let lo=Math.min(...cs.map(c=>c.l)),hi=Math.max(...cs.map(c=>c.h));(o.levels||[]).forEach(l=>{lo=Math.min(lo,l.v);hi=Math.max(hi,l.v)});const pd=(hi-lo)*.1||1;lo-=pd;hi+=pd;
+  const Y=v=>pt+(hi-v)/(hi-lo)*(h-pt-pb),sw=(w-pr-8)/cs.length;
+  if(o.axis){x.font='12px Inter';x.fillStyle=ink;x.strokeStyle=line;x.lineWidth=1;for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4,yy=Y(v);x.beginPath();x.moveTo(8,yy);x.lineTo(w-pr,yy);x.stroke();x.fillText(fmt(v,o.dec??2),w-pr+6,yy+4)}}
+  cs.forEach((c,i)=>{const cx=8+sw*i+sw/2,col=c.c>=c.o?up:dn;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=Math.max(1,sw*.12);x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();const t=Y(Math.max(c.o,c.c)),bh=Math.max(1.5,Math.abs(Y(c.o)-Y(c.c)));x.fillRect(cx-sw*.34,t,sw*.68,bh)});
+  (o.levels||[]).forEach(l=>{x.setLineDash(l.dash?[6,4]:[]);x.strokeStyle=l.col;x.lineWidth=1.6;x.beginPath();x.moveTo(8,Y(l.v));x.lineTo(w-pr,Y(l.v));x.stroke();x.setLineDash([]);if(o.axis){x.font='bold 11px Inter';const tw=x.measureText(l.t).width+10;x.fillStyle=l.col;x.fillRect(10,Y(l.v)-9,tw,18);x.fillStyle=css('--card');x.fillText(l.t,15,Y(l.v)+4)}});
+  const last=cs[cs.length-1];if(last&&o.axis){const yy=Y(last.c);x.fillStyle=css('--ink');x.fillRect(w-pr+2,yy-9,pr-4,18);x.fillStyle=css('--bg');x.font='bold 11px Inter';x.fillText(fmt(last.c,o.dec??2),w-pr+5,yy+4)}
+}
+
+/* ---------- Hero ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hero=new Engine(20000,3);const hcv=$('hero');let hstart=hero.view(1)[0]?.c||20000;
+function heroDraw(){const v=hero.view(48);drawCanvas(hcv,v,{pt:56});const p=hero.p;$('hpx').textContent=fmt(p);const d=p-hero.c[hero.c.length-48]?.o||0;const ch=$('hch');ch.textContent=(d>=0?'+':'')+fmt(d)+' Punkte';ch.style.color=d>=0?css('--up'):css('--down')}
+heroDraw();if(!reduce)setInterval(()=>{hero.tick();heroDraw()},180);
+
+/* ---------- Simulator ---------- */
+const INST={MNQ:{name:'Micro E-mini Nasdaq-100 · 1 Punkt = 2 $',pv:2,base:20000,vol:3,unit:'Punkte',s:20,t:40,step:2,dec:2},MGC:{name:'Micro Gold · 1 $ Bewegung = 10 $',pv:10,base:3000,vol:.6,unit:'$',s:4,t:8,step:.5,dec:2}};
+let sim={inst:'MNQ',spd:1,bal:50000,day:0,dayLoss:0,trades:[],pos:null,q:1,s:20,t:40};
+try{const s=JSON.parse(localStorage.getItem('tl-sim'));if(s)Object.assign(sim,s,{pos:null})}catch(e){}
+const saveSim=()=>{try{localStorage.setItem('tl-sim',JSON.stringify({inst:sim.inst,bal:sim.bal,day:sim.day,dayLoss:sim.dayLoss,trades:sim.trades.slice(-100),q:sim.q,s:sim.s,t:sim.t}))}catch(e){}};
+let eng={MNQ:new Engine(20000,3),MGC:new Engine(3000,.6)};
+const scv=$('simc');
+const money=v=>(v<0?'−':'')+Math.abs(v).toLocaleString('de-DE',{maximumFractionDigits:0})+' $';
+function simDraw(){const I=INST[sim.inst],e=eng[sim.inst],lv=[];
+  if(sim.pos){lv.push({v:sim.pos.entry,col:css('--soft'),t:'Einstieg',dash:true},{v:sim.pos.stop,col:css('--down'),t:'Stop'},{v:sim.pos.tgt,col:css('--up'),t:'Ziel'})}
+  drawCanvas(scv,e.view(46),{axis:1,levels:lv,pt:58,dec:I.dec});$('spx').textContent=fmt(e.p,I.dec)}
+function simUI(){const I=INST[sim.inst];$('sname').textContent=I.name;$('tq').textContent=sim.q;$('ts').textContent=fmt(sim.s,sim.inst==='MGC'?1:0);$('tt').textContent=fmt(sim.t,sim.inst==='MGC'?1:0);
+  $('tsl').textContent='Stop ('+I.unit+')';$('ttl').textContent='Ziel ('+I.unit+')';
+  $('sbal').textContent=money(sim.bal);$('sday').textContent=money(sim.day);$('sday').className=sim.day>0?'pos':sim.day<0?'neg':'';
+  const n=sim.trades.length,w=sim.trades.filter(t=>t.pnl>0).length;$('sstat').textContent=n+' / '+(n?Math.round(w/n*100):0)+' %';
+  const open=!!sim.pos;$('bclose').hidden=!open;$('lsb').hidden=open;
+  const risk=sim.q*sim.s*I.pv,pct=risk/sim.bal*100,lock=sim.dayLoss>=3;
+  $('blong').disabled=$('bshort').disabled=lock;
+  const co=$('coach');
+  if(lock){co.className='coach bad';co.textContent='Tagesstopp: 3 Verluste heute. Regel sagt Schluss – tippe auf „Neuer Tag“.'}
+  else if(!open){const rr=sim.t/sim.s;co.className='coach '+(pct>1?'bad':'good');co.innerHTML=`Risiko: <b>${money(risk)}</b> = ${fmt(pct,2)} % vom Konto · Chance-Risiko 1 : ${fmt(rr,1)}${pct>1?' – <b>über 1 %, Regelbruch!</b>':' – passt zur 1-%-Regel.'}${rr<1.5?' Ziel ist kleiner als 1,5 × Stop.':''}`}
+  const tb=$('slog');tb.innerHTML=n?sim.trades.slice().reverse().slice(0,30).map((t,i)=>`<tr><td>${n-i}</td><td>${t.dir} ${t.inst}</td><td class="${t.pnl>=0?'pos':'neg'}">${money(t.pnl)}</td><td>${fmt(t.r,1)}</td><td>${t.rule?'ok':'<span class="neg">gebrochen</span>'}</td></tr>`).join(''):'<tr><td colspan="5" class="small">Noch keine Trades.</td></tr>';
+  document.querySelectorAll('#sinst button').forEach(b=>{b.classList.toggle('on',b.dataset.i===sim.inst);b.disabled=open});
+  document.querySelectorAll('#sspd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===sim.spd));
+}
+function openPos(dir){const I=INST[sim.inst],p=eng[sim.inst].p,sg=dir==='Long'?1:-1;const risk=sim.q*sim.s*I.pv;
+  sim.pos={dir,entry:p,stop:p-sg*sim.s,tgt:p+sg*sim.t,q:sim.q,inst:sim.inst,risk,rule:risk/sim.bal<=0.01+1e-9};if(sim.spd===0)sim.spd=1;simUI();simDraw()}
+function closePos(px,why){const P=sim.pos,I=INST[P.inst],sg=P.dir==='Long'?1:-1,pnl=Math.round((px-P.entry)*sg*P.q*I.pv*100)/100;
+  sim.bal+=pnl;sim.day+=pnl;if(pnl<0)sim.dayLoss++;sim.trades.push({dir:P.dir,inst:P.inst,pnl,r:pnl/P.risk,rule:P.rule});sim.pos=null;saveSim();
+  const co=$('coach');co.className='coach '+(pnl>=0?'good':'bad');co.textContent=(why==='tgt'?'Ziel erreicht! ':why==='stop'?'Stop ausgelöst. ':'Von Hand geschlossen. ')+(pnl>=0?'+':'')+money(pnl)+' = '+fmt(pnl/P.risk,1)+' R.';
+  addXP(2);setTimeout(simUI,1600);$('bclose').hidden=true;$('lsb').hidden=false}
+function simStep(){const e=eng[sim.inst];e.tick();if(sim.pos){const P=sim.pos,I=INST[P.inst],sg=P.dir==='Long'?1:-1,p=e.p;
+    if((sg>0&&p<=P.stop)||(sg<0&&p>=P.stop))closePos(P.stop,'stop');else if((sg>0&&p>=P.tgt)||(sg<0&&p<=P.tgt))closePos(P.tgt,'tgt');
+    else{const pnl=(p-P.entry)*sg*P.q*I.pv;$('spnl').textContent=(pnl>=0?'+':'')+money(pnl);$('spnl').className=pnl>=0?'pos':'neg'}}else{$('spnl').textContent='0 $';$('spnl').className=''}
+  simDraw()}
+function simResize(){simDraw()}
+let acc=0;setInterval(()=>{if(!$('v-simulator').classList.contains('on')||sim.spd===0)return;acc+=sim.spd;while(acc>=1){simStep();acc--}},200);
+$('sinst').onclick=e=>{const b=e.target.closest('button');if(!b||sim.pos)return;sim.inst=b.dataset.i;const I=INST[sim.inst];sim.s=I.s;sim.t=I.t;simUI();simDraw()};
+$('sspd').onclick=e=>{const b=e.target.closest('button');if(!b)return;sim.spd=+b.dataset.s;simUI()};
+document.querySelector('.ticket').onclick=e=>{const b=e.target.closest('button');if(!b||sim.pos)return;const I=INST[sim.inst],d=+b.dataset.d;
+  if(b.dataset.k==='q')sim.q=Math.min(50,Math.max(1,sim.q+d));if(b.dataset.k==='s')sim.s=Math.max(I.step,Math.round((sim.s+d*I.step)*10)/10);if(b.dataset.k==='t')sim.t=Math.max(I.step,Math.round((sim.t+d*I.step)*10)/10);saveSim();simUI()};
+$('blong').onclick=()=>openPos('Long');$('bshort').onclick=()=>openPos('Short');
+$('bclose').onclick=()=>{if(sim.pos)closePos(eng[sim.pos.inst].p,'hand')};
+$('bnewday').onclick=()=>{sim.day=0;sim.dayLoss=0;saveSim();simUI()};
+const ro=new ResizeObserver(()=>{heroDraw();simDraw()});ro.observe(hcv);ro.observe(scv);
+$('breset').onclick=()=>{sim.bal=50000;sim.day=0;sim.dayLoss=0;sim.trades=[];sim.pos=null;saveSim();simUI();simDraw()};
+
+/* ---------- Games hub ---------- */
+const ICO={c:'<svg viewBox="0 0 44 44"><rect x="8" y="14" width="8" height="16" rx="2" fill="var(--up)"/><line x1="12" y1="8" x2="12" y2="36" stroke="var(--up)" stroke-width="2"/><rect x="26" y="12" width="8" height="20" rx="2" fill="var(--down)"/><line x1="30" y1="6" x2="30" y2="38" stroke="var(--down)" stroke-width="2"/></svg>',s:'<svg viewBox="0 0 44 44"><polyline points="4,30 14,22 22,26 32,12 40,16" fill="none" stroke="var(--up)" stroke-width="3"/><line x1="4" y1="36" x2="40" y2="36" stroke="var(--down)" stroke-width="3" stroke-dasharray="4 3"/></svg>',r:'<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16" fill="none" stroke="var(--pink)" stroke-width="3"/><circle cx="22" cy="22" r="8" fill="none" stroke="var(--pink)" stroke-width="2"/><line x1="22" y1="22" x2="34" y2="12" stroke="var(--pink)" stroke-width="3"/></svg>',w:'<svg viewBox="0 0 44 44"><polyline points="4,12 12,30 20,18 28,30 40,6" fill="none" stroke="var(--up)" stroke-width="3"/><line x1="4" y1="18" x2="40" y2="18" stroke="var(--pink)" stroke-width="2" stroke-dasharray="4 3"/></svg>',t:'<svg viewBox="0 0 44 44"><rect x="14" y="4" width="16" height="36" rx="8" fill="var(--ink)"/><circle cx="22" cy="13" r="4" fill="var(--down)"/><circle cx="22" cy="22" r="4" fill="var(--gold)"/><circle cx="22" cy="31" r="4" fill="var(--up)"/></svg>',k:'<svg viewBox="0 0 44 44"><circle cx="22" cy="24" r="15" fill="none" stroke="var(--gold)" stroke-width="3"/><line x1="22" y1="24" x2="22" y2="14" stroke="var(--gold)" stroke-width="3"/><rect x="18" y="4" width="8" height="5" rx="2" fill="var(--gold)"/></svg>'};
+const GAMES=[['w','Wohin läuft’s?','Muster erkennen und sagen, worauf es hinausläuft. Danach siehst du, was passiert ist.'],['c','Kerzen-Detektiv','Tippe alle gefallenen Kerzen. 5 Runden mit neuen Charts.'],['s','Stop-Setzer','Wohin gehört der Stop-Loss? Tippe in den Chart.'],['r','Rug-Pull-Radar','Neue Coins prüfen: Check bestanden oder Finger weg?'],['t','Steuer-Ampel','Steuerfrei oder steuerpflichtig?'],['k','Rechen-Sprint','Positionsgröße im Kopf – 60 Sekunden.']];
+$('ghubwrap').innerHTML=GAMES.map((g,i)=>`<button class="gtile" data-g="${i}">${ICO[g[0]]}<b>${g[1]}</b><span>${g[2]}</span></button>`).join('');
+$('ghubwrap').onclick=e=>{const b=e.target.closest('.gtile');if(b)startGame(+b.dataset.g)};
+function randCandles(n,start=100){const cl=[start];for(let i=1;i<n;i++)cl.push(cl[i-1]+(Math.random()-.48)*2.2);return mk(cl.map(v=>Math.round(v*10)/10),0.5)}
+function gameFrame(title){$('ghubwrap').hidden=true;const ga=$('garea');ga.innerHTML=`<button class="back" data-gq>‹ Alle Spiele</button><div class="game" id="gbox"></div>`;ga.querySelector('[data-gq]').onclick=()=>{ga.innerHTML='';$('ghubwrap').hidden=false};return $('gbox')}
+function startGame(i){
+  if(i===0){playPattern();return}
+  i--;
+  if(i===0){let r=0,score=0;const box=gameFrame();const round=()=>{if(r>=5){box.innerHTML=`<h3>Kerzen-Detektiv</h3><p class="q">${score} von 5 Runden perfekt!</p><button class="btn" id="again">Nochmal</button>`;box.querySelector('#again').onclick=()=>startGame(1);return}
+      const cs=randCandles(9);const red=cs.map((c,i)=>c.c<c.o?i:-1).filter(i=>i>=0);if(!red.length){round();return}
+      const holder=document.createElement('div');box.innerHTML=`<p class="score">Runde ${r+1} von 5 · Punkte ${score}</p>`;box.appendChild(holder);
+      renderGame(holder,{type:'tap',once:true,q:'Tippe alle roten Kerzen an, dann Prüfen.',cs,correct:red,w:''},ok=>{if(ok){score++;addXP(5)}r++;setTimeout(round,ok?900:2200)})};round()}
+  if(i===1){const box=gameFrame();const play=()=>{const cl=[100];for(let k=1;k<12;k++)cl.push(cl[k-1]+(k<5?1.2:k<8?-0.9:1.4)+(Math.random()-.5));const cs=mk(cl,0.5);
+      const swing=Math.min(...cs.slice(5,9).map(c=>c.l)),entry=cs[cs.length-1].c;
+      box.innerHTML=`<h3>Stop-Setzer</h3><p class="q">Du gehst bei der letzten Kerze long. Tippe in den Chart, wo dein Stop-Loss hingehört.</p><div class="tapsvg" id="stz">${chart(cs,{lines:[{v:entry,label:'Einstieg Long',col:'var(--ink)',dash:true}]})}</div><p class="fb"></p>`;
+      const svg=box.querySelector('svg'),fb=box.querySelector('.fb');
+      let lo=Math.min(...cs.map(c=>c.l)),hi=Math.max(...cs.map(c=>c.h),entry);const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+      svg.onclick=e=>{const r=svg.getBoundingClientRect(),yv=(e.clientY-r.top)/r.height*190,price=hi-(yv-14)/(190-28)*(hi-lo);
+        const band=(entry-swing)*0.6;const ok=price<swing&&price>swing-band;
+        svg.insertAdjacentHTML('beforeend',`<rect x="8" y="${14+(hi-swing)/(hi-lo)*162}" width="344" height="${band/(hi-lo)*162}" fill="var(--up)" fill-opacity=".18"/><line x1="8" x2="352" y1="${yv}" y2="${yv}" stroke="var(--down)" stroke-width="2.5"/>`);svg.onclick=null;
+        fb.className='fb '+(ok?'ok':'no');fb.textContent=ok?'Richtig! Knapp unter dem letzten Tief: Dreht der Preis dort, war die Idee falsch.':price>=swing?'Zu eng: Über dem letzten Tief wirst du von normalem Wackeln rausgeworfen. Grün = gute Zone.':'Zu weit weg: Das riskiert unnötig viel. Grün = gute Zone.';
+        if(ok)addXP(5);box.insertAdjacentHTML('beforeend','<button class="btn" id="nx">Nächster Chart</button>');box.querySelector('#nx').onclick=play}};play()}
+  if(i===2){const box=gameFrame();const play=()=>{const t={m:Math.random()<.7,f:Math.random()<.7,lp:Math.random()<.7,top:[12,18,22,35,48,70][Math.floor(Math.random()*6)],vol:[1,3,6,12][Math.floor(Math.random()*4)]};
+      const good=t.m&&t.f&&t.lp&&t.top<25&&t.vol>=3;const row=(ok,txt)=>`<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><b style="color:${ok?'var(--up)':'var(--down)'}">${ok?'✓':'✗'}</b>${txt}</div>`;
+      box.innerHTML=`<h3>Rug-Pull-Radar</h3><p class="q">Neuer Coin. Kaufen erlaubt?</p><div class="card">${row(t.m,'Mint Authority '+(t.m?'entzogen':'aktiv'))}${row(t.f,'Freeze Authority '+(t.f?'entzogen':'aktiv'))}${row(t.lp,'Liquidität '+(t.lp?'verbrannt':'nicht gesperrt'))}${row(t.top<25,'Top 10 Halter besitzen '+t.top+' %')}${row(t.vol>=3,'Handel seit '+t.vol+' Stunde'+(t.vol>1?'n':''))}</div><div class="swbtns"><button class="btn" style="background:var(--up)" data-a="1">Check bestanden</button><button class="btn" style="background:var(--down)" data-a="0">Finger weg</button></div><p class="fb"></p>`;
+      box.querySelector('.swbtns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=(+b.dataset.a===1)===good;const fb=box.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');
+        fb.textContent=(ok?'Richtig! ':'Falsch. ')+(good?'Alle Punkte grün – trotzdem nur Mini-Topf, keine Garantie.':'Schon ein rotes Kreuz reicht für „Finger weg“.');if(ok)addXP(5);box.querySelector('.swbtns').onclick=null;box.insertAdjacentHTML('beforeend','<button class="btn" id="nx">Nächster Coin</button>');box.querySelector('#nx').onclick=play}};play()}
+  if(i===3){const box=gameFrame();const cases=shuffle([['Bitcoin 14 Monate gehalten, 3.000 € Gewinn (gekauft 2025)',0],['Memecoin nach 2 Wochen, 1.200 € Gewinn',1],['Memecoin nach 1 Monat, 800 € Gewinn',0],['Xetra-Gold nach 13 Monaten, 900 € Gewinn',0],['Gold-Future: 2.500 € Gewinn, sonst keine Kapitalerträge',1],['Nasdaq-Future: 600 € Gewinn, Freistellungsauftrag 1.000 € noch frei',0],['Prop-Firm-Auszahlung 1.500 €',1],['Coin gegen Coin getauscht nach 3 Monaten, 1.500 € Gewinn',1]]);
+      renderGame(box,{type:'swipe',q:'Steuer-Ampel (eine Person, sonst keine Verkäufe im Jahr)',labels:['steuerfrei','steuerpflichtig'],cards:cases.map(c=>({t:c[0],a:c[1]})),w:'Merke: Freigrenze 1.000 € bei Krypto, Sparerpauschbetrag 1.000 € bei Kapitalerträgen.'},ok=>addXP(ok?10:3))}
+  if(i===4){const box=gameFrame();let score=0,left=60,timer;const task=()=>{let k,r,m,s,n;do{k=[2000,3000,5000,10000,25000,50000][Math.floor(Math.random()*6)];r=Math.random()<.5?1:0.5;m=Math.random()<.6?'MNQ':'MGC';s=m==='MNQ'?[5,10,15,20,25][Math.floor(Math.random()*5)]:[2,3,4,5][Math.floor(Math.random()*4)];n=Math.floor(k*r/100/(s*(m==='MNQ'?2:10)))}while(n<1||n>12);return{k,r,m,s,n}};
+      const draw=()=>{const t=task();box.innerHTML=`<h3>Rechen-Sprint</h3><p class="score">⏱ ${left} s · Punkte ${score}</p><p class="q">Konto ${t.k.toLocaleString('de-DE')} $, Risiko ${fmt(t.r,1)} %, Stop ${t.s} ${t.m==='MNQ'?'Punkte im MNQ (2 $)':'$ im MGC (10 $)'}. Wie viele Kontrakte?</p><div class="numrow"><input type="number" inputmode="numeric" aria-label="Kontrakte"><button class="btn">OK</button></div><p class="fb"></p>`;
+        const inp=box.querySelector('input'),go=()=>{const v=parseInt(inp.value,10);if(isNaN(v))return;const fb=box.querySelector('.fb');if(v===t.n){score++;addXP(3);draw()}else{fb.className='fb no';fb.textContent='Richtig wäre '+t.n+'. Abrunden nicht vergessen!';setTimeout(draw,1300)}};
+        box.querySelector('.btn').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};inp.focus({preventScroll:true})};
+      draw();timer=setInterval(()=>{left--;const sc=box.querySelector('.score');if(sc)sc.textContent='⏱ '+left+' s · Punkte '+score;if(left<=0){clearInterval(timer);box.innerHTML=`<h3>Rechen-Sprint</h3><p class="q">Zeit um! ${score} richtig.</p><button class="btn" id="again">Nochmal</button>`;box.querySelector('#again').onclick=()=>startGame(5)}},1000);
+      box.closest('#garea').querySelector('[data-gq]').addEventListener('click',()=>clearInterval(timer))}
+}
+
+const PAT=[
+ {n:'Doppelboden (W)',x:'eher Wende nach oben – nach Schluss über der Nackenlinie',pre:[110,107,104,101,98,100.5,103,101,98.3,101,103.8],ok:[105,107,109],bad:[101.5,99,96.5]},
+ {n:'Doppeltop (M)',x:'eher Wende nach unten – nach Schluss unter dem Tal',pre:[90,93,96,99,102,99.5,97,99,101.7,99,96.2],ok:[95,93,91],bad:[98.5,101,103.5]},
+ {n:'Kopf-Schulter oben',x:'eher Fall – nach Bruch der Nackenlinie',pre:[90,94,98,96,100,104,100,96.5,98.5,97,95.2],ok:[93,91,89],bad:[97,99.5,102]},
+ {n:'Aufsteigendes Dreieck',x:'Ausbruch, oft nach oben',pre:[96,100,104.6,100.5,104.7,102,104.8,103.2,104.9],ok:[106.5,108.5,110],bad:[102.5,100.5,99]},
+ {n:'Bullenflagge',x:'eher Fortsetzung nach oben',pre:[100,103,106.5,110,109.3,108.6,108,107.4],ok:[109.8,112.5,115],bad:[106,104.5,103]},
+ {n:'Aufwärtstrend',x:'läuft eher weiter, bis ein Schluss unter dem letzten Tief kommt',pre:[100,103,101.5,105,103.5,107,105.5,109,107.5],ok:[111,109.5,113],bad:[105,103,101]}];
+function playPattern(){const box=gameFrame();let score=0,round=0;const next=()=>{if(round>=5){box.innerHTML=`<h3>Wohin läuft’s?</h3><p class="q">${score} von 5 richtig erkannt.</p><button class="btn" id="again">Nochmal</button>`;box.querySelector('#again').onclick=()=>startGame(0);return}
+  const p=PAT[Math.floor(Math.random()*PAT.length)],opts=shuffle([p,...shuffle(PAT.filter(q=>q!==p)).slice(0,3)]);
+  box.innerHTML=`<h3>Wohin läuft’s? · Runde ${round+1} von 5</h3><p class="q">Was siehst du – und worauf läuft es eher hinaus?</p><div class="tapsvg">${chart(mk(p.pre,0.5),{label:'Muster ohne Ende'})}</div>${opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${o.n}:</b> ${o.x}</button>`).join('')}<p class="fb"></p>`;
+  box.onclick=e=>{const b=e.target.closest('.opt');if(!b||box.dataset.done==='1')return;box.dataset.done='1';const ok=opts[+b.dataset.k]===p;if(ok){score++;addXP(5)}
+    b.classList.add(ok?'right':'wrong');box.querySelectorAll('.opt').forEach((x,k)=>{if(opts[k]===p)x.classList.add('right')});
+    const worked=Math.random()<0.7,cont=worked?p.ok:p.bad,all=mk(p.pre.concat(cont),0.5);
+    box.querySelector('.tapsvg').innerHTML=chart(all,{box:{i0:p.pre.length,i1:all.length-1,lo:Math.min(...all.slice(p.pre.length).map(c=>c.l)),hi:Math.max(...all.slice(p.pre.length).map(c=>c.h)),label:'danach'}});
+    const fb=box.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');fb.textContent=(ok?'Richtig erkannt! ':'Das war: '+p.n+'. ')+(worked?'Diesmal lief es wie erwartet.':'Diesmal ist es gescheitert – genau dafür gibt es den Stop-Loss.')+' (Ausgang im Spiel zufällig, keine echte Statistik.)';
+    box.insertAdjacentHTML('beforeend','<button class="btn" id="nx">Weiter</button>');box.querySelector('#nx').onclick=()=>{round++;box.dataset.done='0';next()}}};
+  next()}
+
+/* ---------- Calculator ---------- */
+function calc(){const k=parseFloat($('c-konto').value)||0,r=parseFloat($('c-risk').value)||0,pv=+$('c-markt').value,sp=parseFloat($('c-stop').value)||0;
+  $('c-stoplab').textContent=pv===2?'Stop-Abstand in Nasdaq-Punkten':'Stop-Abstand in Dollar Goldpreis';
+  const max=k*r/100,per=sp*pv,n=per>0?Math.floor(max/per):0;
+  $('c-n').textContent=n+(n===1?' Kontrakt':' Kontrakte');$('c-bar').style.width=(max>0?Math.min(100,n*per/max*100):0)+'%';
+  let t=`Du darfst höchstens <b>${fmt(max)} $</b> verlieren. Ein Kontrakt riskiert ${fmt(sp)} × ${pv} = <b>${fmt(per)} $</b>.`;
+  if(n>0)t+=` Mit ${n} riskierst du ${fmt(n*per)} $ (Balken = genutzter Teil deines Limits). Ziel bei 2 R: ${fmt(sp*2)} ${pv===2?'Punkte':'$'} vom Einstieg.`;else if(per>0)t+=` <b>Nicht handeln:</b> Stop zu weit oder Konto zu klein.`;
+  if(r>1)t+=` <b>Achtung:</b> mehr als 1 % pro Trade ist gegen die Regel.`;
+  $('c-txt').innerHTML=t;st.calc={k:$('c-konto').value,r:$('c-risk').value,m:$('c-markt').value,s:$('c-stop').value};save()}
+if(st.calc){$('c-konto').value=st.calc.k;$('c-risk').value=st.calc.r;$('c-markt').value=st.calc.m;$('c-stop').value=st.calc.s}
+['c-konto','c-risk','c-markt','c-stop'].forEach(id=>$(id).addEventListener('input',calc));
+
+/* ---------- Mehr ---------- */
+$('msub').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#msub button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.mpane').forEach(p=>p.classList.toggle('on',p.id==='p-'+b.dataset.p))};
+function drawWords(){const q=$('w-q').value.trim().toLowerCase();const h=W.filter(w=>!q||w[0].toLowerCase().includes(q)||w[1].toLowerCase().includes(q));$('wlist').innerHTML=h.length?h.map(w=>`<div class="w"><b>${w[0]}</b>${w[1]}</div>`).join(''):'<p class="small">Nichts gefunden.</p>'}
+$('w-q').addEventListener('input',drawWords);
+function drawChecks(){$('clists').innerHTML=CL.map((c,ci)=>`<div class="cl"><h3>${c[0]}</h3>${c[1].map((x,xi)=>{const id='k'+ci+'-'+xi;return `<label class="ci" for="${id}"><input type="checkbox" id="${id}" data-c="${ci}" data-x="${xi}" ${(st.ck[ci]||[]).includes(xi)?'checked':''}><span>${x}</span></label>`}).join('')}<button class="reset" data-c="${ci}">Alle Häkchen entfernen</button></div>`).join('')}
+$('clists').addEventListener('click',e=>{const b=e.target.closest('.reset');if(b){delete st.ck[b.dataset.c];save();drawChecks()}});
+$('clists').addEventListener('change',e=>{const b=e.target;if(!b.matches('.ci input'))return;const c=b.dataset.c,x=+b.dataset.x;st.ck[c]=st.ck[c]||[];st.ck[c]=b.checked?[...new Set([...st.ck[c],x])]:st.ck[c].filter(v=>v!==x);save()});
+const lab={B:'bestätigt',T:'korrigiert',F:'war falsch'};
+$('fclist').innerHTML=FC.map(f=>`<div class="card"><span class="st ${f[0]}">${lab[f[0]]}</span><b>${f[1]}</b><span>${f[2]}</span></div>`).join('');
+
+/* ---------- Boot ---------- */
+updTop();drawList();calc();drawWords();drawChecks();simUI();simDraw();route();
+}
+</script>
+</body>
+</html>
