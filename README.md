@@ -6,11 +6,11 @@ Eine Lern-App fürs Handy: Trading von null an, in einfacher Sprache.
 
 ## Was drin ist
 
-- 23 kurze Lektionen in 6 Stationen: Grundlagen, Schutz, Rezepte, Chartmuster und Strategien, Üben, Echtgeld
+- 29 kurze Lektionen in 7 Stationen: Grundlagen, Schutz, Rezepte, Chartmuster und Strategien, Videos richtig lesen, Üben, Echtgeld
 - Jede Lektion mit Bild, Beispielen, „Was die Forschung sagt“ und einem Minispiel
-- Übungs-Simulator mit Zufallskursen (Nasdaq-Micro-Future und Gold-Micro-Future), Stop-Loss, Ziel und Trade-Tagebuch
+- Übungs-Simulator mit Zufallskursen (Nasdaq und Gold, Micro- und große Kontrakte), Stop-Loss, Ziel, Risiko-Coach und Trade-Tagebuch
 - Spiele: Wohin läuft’s?, Kerzen-Detektiv, Stop-Setzer, Rug-Pull-Radar, Steuer-Ampel, Rechen-Sprint
-- Positionsgrößen-Rechner, Wörterbuch, Checklisten, Faktencheck mit Quellen
+- Positionsgrößen-Rechner, Wörterbuch, Checklisten, Auswertung von 9 Trading-Videos, Faktencheck mit Quellen
 
 Fortschritt und Häkchen werden nur im eigenen Browser gespeichert – jeder hat seinen eigenen Stand.
 
